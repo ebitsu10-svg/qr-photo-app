@@ -86,11 +86,11 @@ export default function UpgradePage() {
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold">Pro · Annual</p>
             <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700 dark:bg-green-900 dark:text-green-400">
-              Save 58%
+              Save 33%
             </span>
           </div>
           <p className="mt-1 text-2xl font-bold text-black dark:text-white">
-            $50<span className="text-sm font-normal text-zinc-500">/yr</span>
+            $80<span className="text-sm font-normal text-zinc-500">/yr</span>
           </p>
           <ul className="mt-4 space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
             <li>✓ Unlimited events</li>

@@ -14,7 +14,7 @@ const DICT = {
     proMonthlyName: "Pro · Monthly",
     proMonthlyBadge: "Popular",
     proAnnualName: "Pro · Annual",
-    proAnnualBadge: "Save 58%",
+    proAnnualBadge: "Save 33%",
     chooseMonthly: "Choose Monthly →",
     chooseAnnual: "Choose Annual →",
     redirecting: "Redirecting…",
@@ -43,7 +43,7 @@ const DICT = {
     proMonthlyName: "Pro · Mensual",
     proMonthlyBadge: "Popular",
     proAnnualName: "Pro · Anual",
-    proAnnualBadge: "Ahorra 58%",
+    proAnnualBadge: "Ahorra 33%",
     chooseMonthly: "Elegir mensual →",
     chooseAnnual: "Elegir anual →",
     redirecting: "Redirigiendo…",
@@ -146,7 +146,7 @@ export default function UpgradePage() {
             </span>
           </div>
           <p className="mt-1 text-2xl font-bold text-black dark:text-white">
-            $50<span className="text-sm font-normal text-zinc-500">/yr</span>
+            $80<span className="text-sm font-normal text-zinc-500">/yr</span>
           </p>
           <ul className="mt-4 space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
             {d.proFeatures.map((f) => <li key={f}>✓ {f}</li>)}

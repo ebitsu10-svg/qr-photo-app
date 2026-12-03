@@ -121,7 +121,7 @@ export default function HomePage() {
           </h2>
           <p className="mt-2 text-zinc-600 dark:text-zinc-400">
             Start free for your first event. Upgrade to Pro for unlimited events,
-            unlimited photos, and a full year of photo storage — from $50/year.
+            unlimited photos, and a full year of photo storage — from $80/year.
           </p>
           <Link
             href="/auth/signin"
