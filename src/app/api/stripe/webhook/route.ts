@@ -6,6 +6,12 @@ import type Stripe from "stripe";
 // Disable body parsing — Stripe needs the raw body for signature verification
 export const dynamic = "force-dynamic";
 
+function oneYearFromNow(): Date {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() + 1);
+  return d;
+}
+
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const body = await req.text();
   const sig = req.headers.get("stripe-signature");
@@ -29,7 +35,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         if (session.mode === "subscription" && session.metadata?.userId) {
           await (db as any).user.update({
             where: { id: session.metadata.userId },
-            data: { plan: "pro", stripeId: session.customer as string, photoLimit: 1000 },
+            data: {
+              plan: "pro",
+              stripeId: session.customer as string,
+              photoLimit: 1000,
+              proUntil: oneYearFromNow(),
+            },
           });
           console.log(`[webhook] upgraded user ${session.metadata.userId} to pro`);
         }
@@ -55,7 +66,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         if (customerId) {
           await (db as any).user.updateMany({
             where: { stripeId: customerId },
-            data: { plan: "pro" },
+            data: { plan: "pro", proUntil: oneYearFromNow() },
           });
         }
         break;
