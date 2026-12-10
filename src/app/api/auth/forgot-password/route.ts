@@ -11,9 +11,18 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!email || typeof email !== "string") {
     return NextResponse.json({ error: "Email is required" }, { status: 400 });
   }
+  const normalizedEmail = email.toLowerCase().trim();
+
+  if (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL) {
+    const { passwordResetRatelimit } = await import("@/lib/redis");
+    const { success } = await passwordResetRatelimit.limit(normalizedEmail);
+    // Still return success to avoid leaking whether an account exists
+    // or that the limit was hit.
+    if (!success) return NextResponse.json({ success: true });
+  }
 
   const user = await (db as any).user.findUnique({
-    where: { email: email.toLowerCase().trim() },
+    where: { email: normalizedEmail },
     select: { id: true, email: true, password: true, locale: true },
   });
 

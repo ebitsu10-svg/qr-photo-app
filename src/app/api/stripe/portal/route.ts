@@ -21,8 +21,21 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     const body = await req.json().catch(() => ({}));
-    const returnPath = typeof body?.returnPath === "string" ? body.returnPath : "/dashboard";
-    const origin = req.headers.get("origin") ?? process.env.AUTH_URL ?? "https://www.photosevents.com";
+    // Only allow a same-site relative path — never an absolute URL or a
+    // protocol-relative one (`//evil.com`), which browsers would treat as
+    // a different host.
+    const returnPath =
+      typeof body?.returnPath === "string" &&
+      body.returnPath.startsWith("/") &&
+      !body.returnPath.startsWith("//")
+        ? body.returnPath
+        : "/dashboard";
+
+    // Only trust the Origin header if it matches our own configured app
+    // URL — it's attacker-controllable on a direct (non-browser) request.
+    const requestOrigin = req.headers.get("origin");
+    const appOrigin = process.env.AUTH_URL ?? "https://www.photosevents.com";
+    const origin = requestOrigin === appOrigin ? requestOrigin : appOrigin;
 
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: user.stripeId,

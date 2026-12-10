@@ -15,8 +15,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
+        const email = credentials.email as string;
+
+        if (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL) {
+          const { signInRatelimit } = await import("@/lib/redis");
+          const { success } = await signInRatelimit.limit(email.toLowerCase());
+          if (!success) return null;
+        }
+
         const user = await (db as any).user.findUnique({
-          where: { email: credentials.email as string },
+          where: { email },
         });
         if (!user?.password) return null;
         const valid = await bcrypt.compare(

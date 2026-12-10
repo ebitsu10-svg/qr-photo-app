@@ -28,7 +28,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ error: "Already on Pro plan" }, { status: 400 });
     }
 
-    const origin = req.headers.get("origin") ?? process.env.AUTH_URL ?? "https://www.photosevents.com";
+    // Only trust the Origin header if it matches our own configured app
+    // URL — it's attacker-controllable on a direct (non-browser) request.
+    const requestOrigin = req.headers.get("origin");
+    const appOrigin = process.env.AUTH_URL ?? "https://www.photosevents.com";
+    const origin = requestOrigin === appOrigin ? requestOrigin : appOrigin;
 
     // Create or retrieve Stripe customer
     let customerId = user.stripeId;

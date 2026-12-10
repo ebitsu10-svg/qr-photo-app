@@ -26,3 +26,25 @@ export const apiRatelimit = new Ratelimit({
   analytics: true,
   prefix: "ratelimit:api",
 });
+
+/**
+ * Rate limiter: 5 sign-in attempts per email per 5 minutes.
+ * Slows down credential stuffing / brute-force password guessing.
+ */
+export const signInRatelimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(5, "5 m"),
+  analytics: true,
+  prefix: "ratelimit:signin",
+});
+
+/**
+ * Rate limiter: 3 password-reset requests per email per hour.
+ * Prevents reset-email flooding/harassment.
+ */
+export const passwordResetRatelimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(3, "1 h"),
+  analytics: true,
+  prefix: "ratelimit:password-reset",
+});

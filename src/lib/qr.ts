@@ -45,6 +45,11 @@ export function buildUploadUrl(slug: string): string {
 
 /**
  * Generate a URL-safe slug from an event name + short unique suffix.
+ *
+ * The suffix is the event's only access control — anyone holding the
+ * slug (via the QR code / link) can upload to it — so it must be
+ * unguessable, not just unique. 12 hex chars from crypto.randomUUID()
+ * gives 48 bits of entropy, versus the ~26 bits Math.random() gave.
  */
 export function generateSlug(name: string): string {
   const base = name
@@ -55,6 +60,6 @@ export function generateSlug(name: string): string {
     .replace(/-+/g, "-")
     .slice(0, 40);
 
-  const suffix = Math.random().toString(36).slice(2, 7);
+  const suffix = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
   return `${base}-${suffix}`;
 }
