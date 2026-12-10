@@ -1,5 +1,6 @@
 import { signIn, auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
+import { AuthError } from "next-auth";
 import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import Link from "next/link";
@@ -80,7 +81,12 @@ export default async function SignUpPage({
             const hash = await bcrypt.hash(password, 12);
             await (db as any).user.create({ data: { email, password: hash } });
 
-            await signIn("credentials", { email, password, redirectTo: callbackUrl });
+            try {
+              await signIn("credentials", { email, password, redirectTo: callbackUrl });
+            } catch (error) {
+              if (error instanceof AuthError) redirect(base + "default");
+              throw error;
+            }
           }}
           className="space-y-4"
         >

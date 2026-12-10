@@ -1,6 +1,7 @@
 import { signIn } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { AuthError } from "next-auth";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -114,11 +115,16 @@ export default async function SignInPage({
                 "use server";
                 const email = formData.get("email") as string;
                 const password = formData.get("password") as string;
-                await signIn("credentials", {
-                  email,
-                  password,
-                  redirectTo: params.callbackUrl ?? "/dashboard",
-                });
+                const cb = params.callbackUrl ?? "/dashboard";
+                try {
+                  await signIn("credentials", { email, password, redirectTo: cb });
+                } catch (error) {
+                  if (error instanceof AuthError) {
+                    const cbQuery = cb ? `&callbackUrl=${encodeURIComponent(cb)}` : "";
+                    redirect(`/auth/signin?error=${error.type}${cbQuery}`);
+                  }
+                  throw error;
+                }
               }}
               className="space-y-4"
             >
