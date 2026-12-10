@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getDictionary, isLocale } from "../dictionaries";
 import { ManageSubscriptionButton } from "@/components/ManageSubscriptionButton";
 import type { Metadata } from "next";
@@ -17,7 +17,8 @@ export default async function DashboardPage({
   if (!isLocale(lang)) notFound();
 
   const session = await auth();
-  const userId = (session!.user as { id: string }).id;
+  if (!session?.user) redirect(`/${lang}/auth/signin`);
+  const userId = (session.user as { id: string }).id;
   const dict = await getDictionary(lang);
   const d = dict.dashboard;
 

@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ManageSubscriptionButton } from "@/components/ManageSubscriptionButton";
 import type { Metadata } from "next";
 
@@ -8,7 +9,8 @@ export const metadata: Metadata = { title: "My Events" };
 
 export default async function DashboardPage() {
   const session = await auth();
-  const userId = (session!.user as { id: string }).id;
+  if (!session?.user) redirect("/auth/signin");
+  const userId = (session.user as { id: string }).id;
 
   const [events, user] = await Promise.all([
     (db as any).event.findMany({
