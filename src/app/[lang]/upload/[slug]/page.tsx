@@ -48,6 +48,8 @@ export default async function UploadPage({ params }: { params: Params }) {
     uploadMore: u.uploadMore,
     networkError: u.networkError,
     fileTooLarge: u.fileTooLarge,
+    photoFailed: u.photoFailed,
+    unsupportedType: u.unsupportedType,
     upload: u.upload,
     photo: u.photo,
     photos: u.photos,

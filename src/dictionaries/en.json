@@ -174,6 +174,8 @@
     "uploadMore": "Upload more",
     "networkError": "Network error. Please try again.",
     "fileTooLarge": "This photo is too large to upload. Try a smaller version.",
+    "photoFailed": "This photo couldn't be uploaded. Please try again.",
+    "unsupportedType": "This file type isn't supported. Please choose a JPEG, PNG, WebP or HEIC photo.",
     "photo": "photo",
     "photos": "photos",
     "upload": "Upload",

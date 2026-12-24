@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UploadForm } from "@/app/[lang]/upload/[slug]/_components/UploadForm";
 import en from "@/dictionaries/en.json";
+import es from "@/dictionaries/es.json";
 
 const MB = 1024 * 1024;
 const VERCEL_BODY_LIMIT = 4.5 * MB;
@@ -75,7 +76,7 @@ describe("guest upload form", () => {
     respond = (files) =>
       json({
         results: files.slice(1).map((f, i) => ({ index: i + 1, filename: f.name, url: "x" })),
-        errors: [{ index: 0, filename: files[0].name, error: "bad photo" }],
+        errors: [{ index: 0, filename: files[0].name, code: "failed", error: "bad photo" }],
       });
     pick(photos(4, 1000));
     await send();
@@ -86,6 +87,26 @@ describe("guest upload form", () => {
     await send();
     expect(requests[1]).toHaveLength(1);
     expect(previews()).toBe(0);
+  });
+
+  it.each([
+    ["English", en.upload, /^Upload/],
+    ["Spanish", es.upload, /^Subir/],
+  ])("explains failed photos in plain %s, never the server's own text", async (_name, t, button) => {
+    cleanup();
+    const { container } = render(<UploadForm slug="party" eventName="Party" t={t} />);
+    respond = (files) =>
+      json({
+        results: [],
+        errors: ["failed", "unsupported"].map((code, index) => ({
+          index, filename: files[index].name, code, error: "ECONNRESET r2.internal",
+        })),
+      });
+    fireEvent.change(container.querySelector("input")!, { target: { files: photos(2, 1000) } });
+    fireEvent.click(screen.getByRole("button", { name: button }));
+    await waitFor(() => expect(container.textContent).toContain(t.photoFailed));
+    expect(container.textContent).toContain(t.unsupportedType);
+    expect(container.textContent).not.toContain("ECONNRESET");
   });
 
   it("stops when rate limited, keeping the unsent photos", async () => {

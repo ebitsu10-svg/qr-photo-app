@@ -106,7 +106,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     // `index` is the file's position in this request; phones often send several
     // photos with the same name, so the name alone can't identify one.
     const results: { index: number; filename: string; url: string }[] = [];
-    const errors: { index: number; filename: string; error: string }[] = [];
+    // `code` lets the form show its own message in the guest's language.
+    const errors: { index: number; filename: string; code: "unsupported" | "failed"; error: string }[] = [];
 
     for (const [index, file] of files.entries()) {
       // For the logs. Leaves out the filename, which can hold personal details.
@@ -117,6 +118,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         errors.push({
           index,
           filename: file.name,
+          code: "unsupported",
           error: "Unsupported file type. Please upload JPEG, PNG, WebP, or HEIC.",
         });
         continue;
@@ -148,8 +150,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         results.push({ index, filename: file.name, url: publicUrl });
       } catch (err) {
         console.error(`[upload] photo failed at ${step}`, details, err);
-        const msg = err instanceof Error ? err.message : "Upload failed.";
-        errors.push({ index, filename: file.name, error: msg });
+        errors.push({ index, filename: file.name, code: "failed", error: "This photo couldn't be uploaded." });
       }
     }
 

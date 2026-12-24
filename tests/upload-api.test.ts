@@ -64,6 +64,8 @@ describe("upload API", () => {
     const { body } = await upload(["image/jpeg", "image/jpeg", "text/plain", "image/png"]);
     expect(body.results.map((r: { index: number }) => r.index)).toEqual([0, 3]);
     expect(body.errors.map((e: { index: number }) => e.index)).toEqual([1, 2]);
+    expect(body.errors.map((e: { code: string }) => e.code)).toEqual(["failed", "unsupported"]);
+    expect(JSON.stringify(body)).not.toContain("storage down");
     expect(m.createPhoto).toHaveBeenCalledTimes(2);
   });
 

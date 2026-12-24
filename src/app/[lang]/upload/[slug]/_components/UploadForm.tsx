@@ -8,6 +8,8 @@ export type UploadFormT = {
   uploadMore: string;
   networkError: string;
   fileTooLarge: string;
+  photoFailed: string;
+  unsupportedType: string;
   upload: string;
   photo: string;
   photos: string;
@@ -23,7 +25,7 @@ type Selected = { file: File; url: string };
 type Prepared = { item: Selected; blob: Blob; name: string };
 type UploadResponse = {
   results?: { index: number; filename: string; url: string }[];
-  errors?: { index: number; filename: string; error: string }[];
+  errors?: { index: number; filename: string; code: "unsupported" | "failed" }[];
   error?: string;
 };
 
@@ -179,7 +181,9 @@ export function UploadForm({
           for (const r of data.results ?? []) {
             outcomes.push({ filename: r.filename, ok: true, url: r.url });
           }
-          for (const e of data.errors ?? []) fail(batch[e.index].item, e.error);
+          for (const e of data.errors ?? []) {
+            fail(batch[e.index].item, e.code === "unsupported" ? t.unsupportedType : t.photoFailed);
+          }
         }
       } catch {
         for (const { item } of batch) fail(item, t.networkError);
