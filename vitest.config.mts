@@ -11,5 +11,7 @@ export default defineConfig({
     include: ["tests/**/*.test.{ts,tsx}"],
     setupFiles: ["tests/setup.ts"],
     restoreMocks: true,
+    // Vercel builds with NODE_ENV=production, where React has no test support.
+    env: { NODE_ENV: "test" },
   },
 });
