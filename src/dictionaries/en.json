@@ -57,7 +57,7 @@
       }
     ],
     "pricingTitle": "Simple pricing",
-    "pricingSubtitle": "Start free for your first event. Upgrade to Pro for unlimited events, unlimited photos, and a full year of photo storage — from $80/year.",
+    "pricingSubtitle": "Start free for your first event. Upgrade to Pro for unlimited events, up to 1,000 photos in total, and photos kept while you're on Pro — from $80/year.",
     "pricingCta": "Get started free",
     "footerCopyright": "© 2026 PhotosEvents. All rights reserved.",
     "footerTerms": "Terms & Conditions",
@@ -126,7 +126,7 @@
     "createEventButton": "Create event",
     "cancel": "Cancel",
     "limitTitle": "Free plan limit reached",
-    "limitDesc": "The free plan includes 1 event. Upgrade to Pro for unlimited events and photos.",
+    "limitDesc": "The free plan includes 1 event. Upgrade to Pro for unlimited events and up to 1,000 photos in total.",
     "upgradeButton": "Upgrade to Pro — $9.99/mo →",
     "eventsLink": "Events",
     "guestUploadLink": "Guest upload link",
@@ -136,7 +136,7 @@
     "photosTitle": "Photos",
     "noPhotos": "No photos yet. Share the QR code with your guests!",
     "upgradeTitle": "Upgrade to Pro",
-    "upgradeSubtitle": "Unlock unlimited events and photos for your account.",
+    "upgradeSubtitle": "Unlock unlimited events and up to 1,000 photos for your account.",
     "freePlanName": "Free",
     "proMonthlyName": "Pro · Monthly",
     "proMonthlyBadge": "Popular",
@@ -145,13 +145,13 @@
     "chooseMonthly": "Choose Monthly →",
     "chooseAnnual": "Choose Annual →",
     "redirecting": "Redirecting…",
-    "stripeFooter": "Secure payment via Stripe. Cancel anytime from your Stripe billing portal. Photos are automatically deleted 1 year after upload.",
+    "stripeFooter": "Secure payment via Stripe. Cancel anytime from your Stripe billing portal. On the Free plan, photos are automatically deleted 1 year after upload.",
     "networkError": "Network error. Please try again.",
     "proFeatures": [
       "Unlimited events",
-      "Unlimited photos",
+      "Up to 1,000 photos in total",
       "QR code generation",
-      "Photos stored for 1 year",
+      "Photos kept while you're on Pro",
       "Priority support"
     ],
     "freeFeatures": [
@@ -184,7 +184,7 @@
   },
   "terms": {
     "title": "Terms & Conditions",
-    "lastUpdated": "Last updated: July 28, 2026",
+    "lastUpdated": "Last updated: December 24, 2026",
     "backHome": "← Back to home",
     "intro": "These Terms and Conditions (\"Terms\") govern your access to and use of PhotosEvents (\"PhotosEvents,\" \"we,\" \"us,\" or \"our\"), including our website, QR code event pages, and guest photo upload tools (collectively, the \"Service\"). By creating an account, creating an event, or uploading a photo through the Service, you agree to be bound by these Terms. If you do not agree, do not use the Service.",
     "sections": [
@@ -241,7 +241,7 @@
       {
         "heading": "6. Plans, Pricing & Payment",
         "paragraphs": [
-          "PhotosEvents offers a Free plan (currently 1 event, up to 50 photos per event, and 1 year of photo storage) and a Pro plan (currently unlimited events, up to 1,000 photos per event, and photos stored indefinitely while your Pro subscription or promotional access remains active). Plan limits and features are described on our pricing and upgrade pages and may change over time.",
+          "PhotosEvents offers a Free plan (currently 1 event, up to 50 photos per event, and 1 year of photo storage) and a Pro plan (currently unlimited events, up to 1,000 photos in total across all events, and photos stored indefinitely while your Pro subscription or promotional access remains active). Plan limits and features are described on our pricing and upgrade pages and may change over time.",
           "Paid subscriptions are billed through Stripe. By subscribing, you authorize us to charge your chosen payment method on a recurring basis until you cancel. You can cancel at any time through your Stripe billing portal; cancellation takes effect at the end of the current billing period.",
           "Promotional pricing (including any free-trial or limited-time offer) is subject to the terms stated at the time of the offer and may be changed or discontinued for future signups."
         ],
@@ -489,7 +489,7 @@
       }
     ],
     "pricingTitle": "Start free. Upgrade if you need more.",
-    "pricingSubtitle": "Your first event is free — 50 photos included. Upgrade to Pro for unlimited guest photos, from $80/year.",
+    "pricingSubtitle": "Your first event is free — 50 photos included. Upgrade to Pro for up to 1,000 guest photos, from $80/year.",
     "pricingCta": "Get started free →",
     "footerCopyright": "© 2026 PhotosEvents. All rights reserved.",
     "footerTerms": "Terms & Conditions",

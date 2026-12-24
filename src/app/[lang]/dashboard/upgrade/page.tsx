@@ -9,7 +9,7 @@ import { useParams } from "next/navigation";
 const DICT = {
   en: {
     title: "Upgrade to Pro",
-    subtitle: "Unlock unlimited events and photos for your account.",
+    subtitle: "Unlock unlimited events and up to 1,000 photos for your account.",
     freePlanName: "Free",
     proMonthlyName: "Pro · Monthly",
     proMonthlyBadge: "Popular",
@@ -19,13 +19,13 @@ const DICT = {
     chooseAnnual: "Choose Annual →",
     redirecting: "Redirecting…",
     stripeFooter:
-      "Secure payment via Stripe. Cancel anytime from your Stripe billing portal. Photos are automatically deleted 1 year after upload.",
+      "Secure payment via Stripe. Cancel anytime from your Stripe billing portal. On the Free plan, photos are automatically deleted 1 year after upload.",
     networkError: "Network error. Please try again.",
     proFeatures: [
       "Unlimited events",
-      "Unlimited photos",
+      "Up to 1,000 photos in total",
       "QR code generation",
-      "Photos stored for 1 year",
+      "Photos kept while you're on Pro",
       "Priority support",
     ],
     freeFeatures: [
@@ -38,7 +38,7 @@ const DICT = {
   },
   es: {
     title: "Actualizar a Pro",
-    subtitle: "Desbloquea eventos y fotos ilimitados para tu cuenta.",
+    subtitle: "Desbloquea eventos ilimitados y hasta 1,000 fotos para tu cuenta.",
     freePlanName: "Gratis",
     proMonthlyName: "Pro · Mensual",
     proMonthlyBadge: "Popular",
@@ -48,13 +48,13 @@ const DICT = {
     chooseAnnual: "Elegir anual →",
     redirecting: "Redirigiendo…",
     stripeFooter:
-      "Pago seguro con Stripe. Cancela en cualquier momento desde tu portal de facturación de Stripe. Las fotos se eliminan automáticamente 1 año después de subirse.",
+      "Pago seguro con Stripe. Cancela en cualquier momento desde tu portal de facturación de Stripe. En el plan Gratis, las fotos se eliminan automáticamente 1 año después de subirse.",
     networkError: "Error de red. Por favor intenta de nuevo.",
     proFeatures: [
       "Eventos ilimitados",
-      "Fotos ilimitadas",
+      "Hasta 1,000 fotos en total",
       "Generación de código QR",
-      "Fotos guardadas 1 año",
+      "Fotos guardadas mientras tengas Pro",
       "Soporte prioritario",
     ],
     freeFeatures: [
