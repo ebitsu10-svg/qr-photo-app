@@ -17,33 +17,83 @@ async function sendEmail(message: Parameters<typeof resend.emails.send>[0]) {
   if (error) throw new Error(`Resend: ${error.name}: ${error.message}`);
 }
 
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/**
+ * The layout every email shares, in the site's light colors (see globals.css).
+ * Email apps need tables and inline styles, and often block images, so the
+ * logo is text. `body` and `footer` are HTML: escape anything a user typed.
+ */
+function layout({ locale, heading, body, cta, url, footer }: {
+  locale: Locale;
+  heading: string;
+  body: string;
+  cta: string;
+  url: string;
+  footer: string;
+}) {
+  return `<!DOCTYPE html>
+<html lang="${locale}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+</head>
+<body style="margin:0;padding:0;background:#fafaf9">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#fafaf9" style="font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+    <tr><td align="center" style="padding:40px 16px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
+        <tr>
+          <td style="padding:0 8px 20px;color:#0f766e;font-size:20px;font-weight:700;letter-spacing:-0.02em">PhotosEvents</td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:36px 32px;border:1px solid #e7e5e4;border-radius:12px">
+            <h1 style="margin:0 0 12px;color:#1c1917;font-size:24px;font-weight:600;line-height:1.3;letter-spacing:-0.02em">${heading}</h1>
+            <p style="margin:0 0 28px;color:#57534e;font-size:16px;line-height:1.6">${body}</p>
+            <table role="presentation" cellpadding="0" cellspacing="0">
+              <tr>
+                <td bgcolor="#0f766e" style="border-radius:8px;mso-padding-alt:14px 24px">
+                  <a href="${escapeHtml(url)}" style="display:inline-block;padding:14px 24px;color:#ffffff;font-size:16px;font-weight:600;line-height:1.25;text-decoration:none">${cta}</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:20px 8px 0;color:#716a65;font-size:13px;line-height:1.6">${footer}</td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
 const NOTIFICATION_COPY = {
   en: {
-    brand: "PhotosEvents",
     subject: (newCount: number, plural: boolean, eventName: string) =>
       `📸 ${newCount} new photo${plural ? "s" : ""} uploaded to "${eventName}"`,
     heading: (newCount: number, plural: boolean) =>
       `${newCount} new photo${plural ? "s" : ""} uploaded!`,
     body: (newCount: number, plural: boolean, eventName: string, totalCount: number) =>
-      `A guest just uploaded ${newCount} photo${plural ? "s" : ""} to your event <strong style="color:#09090b">${eventName}</strong>. You now have <strong style="color:#09090b">${totalCount}</strong> photo${totalCount !== 1 ? "s" : ""} in total.`,
+      `A guest just uploaded ${newCount} photo${plural ? "s" : ""} to your event <strong style="color:#1c1917">${eventName}</strong>. You now have <strong style="color:#1c1917">${totalCount}</strong> photo${totalCount !== 1 ? "s" : ""} in total.`,
     cta: "View gallery →",
     footer: (eventName: string) =>
       `You're receiving this because you created the event "${eventName}" on`,
   },
   es: {
-    brand: "PhotosEvents",
     subject: (newCount: number, plural: boolean, eventName: string) =>
       `📸 ${newCount} foto${plural ? "s" : ""} nueva${plural ? "s" : ""} en "${eventName}"`,
     heading: (newCount: number, plural: boolean) =>
       `¡${newCount} foto${plural ? "s" : ""} nueva${plural ? "s" : ""} subida${plural ? "s" : ""}!`,
     body: (newCount: number, plural: boolean, eventName: string, totalCount: number) =>
-      `Un invitado acaba de subir ${newCount} foto${plural ? "s" : ""} a tu evento <strong style="color:#09090b">${eventName}</strong>. Ahora tienes <strong style="color:#09090b">${totalCount}</strong> foto${totalCount !== 1 ? "s" : ""} en total.`,
+      `Un invitado acaba de subir ${newCount} foto${plural ? "s" : ""} a tu evento <strong style="color:#1c1917">${eventName}</strong>. Ahora tienes <strong style="color:#1c1917">${totalCount}</strong> foto${totalCount !== 1 ? "s" : ""} en total.`,
     cta: "Ver galería →",
     footer: (eventName: string) =>
       `Recibes este correo porque creaste el evento "${eventName}" en`,
   },
 } satisfies Record<Locale, {
-  brand: string;
   subject: (newCount: number, plural: boolean, eventName: string) => string;
   heading: (newCount: number, plural: boolean) => string;
   body: (newCount: number, plural: boolean, eventName: string, totalCount: number) => string;
@@ -52,7 +102,6 @@ const NOTIFICATION_COPY = {
 }>;
 
 const SIGNIN_COPY: Record<Locale, {
-  brand: string;
   subject: string;
   heading: string;
   body: string;
@@ -61,7 +110,6 @@ const SIGNIN_COPY: Record<Locale, {
   ignore: string;
 }> = {
   en: {
-    brand: "PhotosEvents",
     subject: "Sign in to PhotosEvents",
     heading: "Sign in",
     body: "Click the button below to sign in. This link will expire in 24 hours.",
@@ -70,7 +118,6 @@ const SIGNIN_COPY: Record<Locale, {
     ignore: "If you didn't request this email, you can safely ignore it.",
   },
   es: {
-    brand: "PhotosEvents",
     subject: "Inicia sesión en PhotosEvents",
     heading: "Iniciar sesión",
     body: "Haz clic en el botón para iniciar sesión. Este enlace vencerá en 24 horas.",
@@ -99,47 +146,11 @@ export async function sendSignInEmail({
     from: FROM,
     to,
     subject: t.subject,
-    html: `
-<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:40px 16px">
-    <tr><td align="center">
-      <table width="100%" style="max-width:520px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4e4e7">
-        <!-- Header -->
-        <tr>
-          <td style="background:#000000;padding:24px 32px">
-            <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700">📸 ${t.brand}</p>
-          </td>
-        </tr>
-        <!-- Body -->
-        <tr>
-          <td style="padding:32px">
-            <h1 style="margin:0 0 8px;font-size:22px;font-weight:700;color:#09090b">${t.heading}</h1>
-            <p style="margin:0 0 24px;color:#52525b;font-size:15px">${t.body}</p>
-            <a href="${url}"
-               style="display:inline-block;background:#000000;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600">
-              ${t.cta}
-            </a>
-          </td>
-        </tr>
-        <!-- Footer -->
-        <tr>
-          <td style="padding:16px 32px;border-top:1px solid #f4f4f5">
-            <p style="margin:0;color:#a1a1aa;font-size:12px">${t.expiry} ${t.ignore}</p>
-          </td>
-        </tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`,
+    html: layout({ locale, heading: t.heading, body: t.body, cta: t.cta, url, footer: `${t.expiry} ${t.ignore}` }),
   });
 }
 
 const RESET_COPY: Record<Locale, {
-  brand: string;
   subject: string;
   heading: string;
   body: string;
@@ -148,7 +159,6 @@ const RESET_COPY: Record<Locale, {
   ignore: string;
 }> = {
   en: {
-    brand: "PhotosEvents",
     subject: "Reset your password",
     heading: "Reset your password",
     body: "Click the button below to set a new password. This link expires in 1 hour.",
@@ -157,7 +167,6 @@ const RESET_COPY: Record<Locale, {
     ignore: "If you didn't request a password reset, you can safely ignore this email.",
   },
   es: {
-    brand: "PhotosEvents",
     subject: "Restablece tu contraseña",
     heading: "Restablecer contraseña",
     body: "Haz clic en el botón para establecer una nueva contraseña. Este enlace vence en 1 hora.",
@@ -182,39 +191,7 @@ export async function sendPasswordResetEmail({
     from: FROM,
     to,
     subject: t.subject,
-    html: `
-<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:40px 16px">
-    <tr><td align="center">
-      <table width="100%" style="max-width:520px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4e4e7">
-        <tr>
-          <td style="background:#000000;padding:24px 32px">
-            <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700">📸 ${t.brand}</p>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:32px">
-            <h1 style="margin:0 0 8px;font-size:22px;font-weight:700;color:#09090b">${t.heading}</h1>
-            <p style="margin:0 0 24px;color:#52525b;font-size:15px">${t.body}</p>
-            <a href="${resetUrl}"
-               style="display:inline-block;background:#000000;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600">
-              ${t.cta}
-            </a>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:16px 32px;border-top:1px solid #f4f4f5">
-            <p style="margin:0;color:#a1a1aa;font-size:12px">${t.expiry} ${t.ignore}</p>
-          </td>
-        </tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`,
+    html: layout({ locale, heading: t.heading, body: t.body, cta: t.cta, url: resetUrl, footer: `${t.expiry} ${t.ignore}` }),
   });
 }
 
@@ -240,53 +217,19 @@ export async function sendNewPhotoNotification({
   const galleryUrl = `${APP_URL}/dashboard/events/${eventSlug}`;
   const plural = newCount !== 1;
   const t = NOTIFICATION_COPY[locale];
+  const safeName = escapeHtml(eventName);
 
   await sendEmail({
     from: FROM,
     to,
     subject: t.subject(newCount, plural, eventName),
-    html: `
-<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:40px 16px">
-    <tr><td align="center">
-      <table width="100%" style="max-width:520px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4e4e7">
-        <!-- Header -->
-        <tr>
-          <td style="background:#000000;padding:24px 32px">
-            <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700">📸 ${t.brand}</p>
-          </td>
-        </tr>
-        <!-- Body -->
-        <tr>
-          <td style="padding:32px">
-            <h1 style="margin:0 0 8px;font-size:22px;font-weight:700;color:#09090b">
-              ${t.heading(newCount, plural)}
-            </h1>
-            <p style="margin:0 0 24px;color:#52525b;font-size:15px">
-              ${t.body(newCount, plural, eventName, totalCount)}
-            </p>
-            <a href="${galleryUrl}"
-               style="display:inline-block;background:#000000;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600">
-              ${t.cta}
-            </a>
-          </td>
-        </tr>
-        <!-- Footer -->
-        <tr>
-          <td style="padding:16px 32px;border-top:1px solid #f4f4f5">
-            <p style="margin:0;color:#a1a1aa;font-size:12px">
-              ${t.footer(eventName)}
-              <a href="${APP_URL}" style="color:#a1a1aa">${APP_URL.replace("https://","")}</a>.
-            </p>
-          </td>
-        </tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`,
+    html: layout({
+      locale,
+      heading: t.heading(newCount, plural),
+      body: t.body(newCount, plural, safeName, totalCount),
+      cta: t.cta,
+      url: galleryUrl,
+      footer: `${t.footer(safeName)} <a href="${APP_URL}" style="color:#716a65">${APP_URL.replace("https://", "")}</a>.`,
+    }),
   });
 }
