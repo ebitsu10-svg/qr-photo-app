@@ -21,7 +21,7 @@ export default async function DashboardLayout({
   if (!session?.user) redirect(`/${lang}/auth/signin`);
 
   const userId = (session.user as typeof session.user & { id: string }).id;
-  void (db as any).user
+  void db.user
     .update({ where: { id: userId }, data: { locale: lang } })
     .catch((err: unknown) => console.error("[dashboard] locale sync failed", err));
 

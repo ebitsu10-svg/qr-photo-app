@@ -13,12 +13,12 @@ export default async function DashboardPage() {
   const userId = (session.user as { id: string }).id;
 
   const [events, user] = await Promise.all([
-    (db as any).event.findMany({
+    db.event.findMany({
       where: { ownerId: userId },
       include: { _count: { select: { photos: true } } },
       orderBy: { createdAt: "desc" },
     }),
-    (db as any).user.findUnique({ where: { id: userId }, select: { plan: true } }),
+    db.user.findUnique({ where: { id: userId }, select: { plan: true } }),
   ]);
 
   const isPro = user?.plan === "pro";
@@ -78,7 +78,7 @@ export default async function DashboardPage() {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {events.map((event: any) => (
+          {events.map((event) => (
             <Link
               key={event.id}
               href={`/dashboard/events/${event.slug}`}

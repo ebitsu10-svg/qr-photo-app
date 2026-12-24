@@ -46,7 +46,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     // ── Validate event + plan limits ─────────────────────────────────────────
-    const event = await (db as any).event.findUnique({
+    const event = await db.event.findUnique({
       where: { slug },
       include: {
         owner: { select: { id: true, plan: true, photoLimit: true, email: true, locale: true } },
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       }
     } else if (event.owner?.photoLimit != null) {
       // Pro plan with a total photo cap — count across all events
-      const totalPhotos = await (db as any).photo.count({
+      const totalPhotos = await db.photo.count({
         where: { event: { ownerId: event.owner.id } },
       });
       if (totalPhotos >= event.owner.photoLimit) {
@@ -128,7 +128,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
         const publicUrl = await uploadToR2({ key: r2Key, body: buffer, contentType });
 
-        await (db as any).photo.create({
+        await db.photo.create({
           data: {
             eventId: event.id,
             r2Key,

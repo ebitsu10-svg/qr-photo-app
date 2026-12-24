@@ -23,7 +23,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   // Only delete photos whose event owner is NOT on the Pro plan, and whose
   // grace period (if they used to be Pro) is over. The Stripe webhook sets the
   // plan to free as soon as a subscription ends, so the plan alone isn't enough.
-  const expiredPhotos = await (db as any).photo.findMany({
+  const expiredPhotos = await db.photo.findMany({
     where: {
       uploadedAt: { lt: cutoff },
       event: {
@@ -42,7 +42,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   for (const photo of expiredPhotos) {
     try {
       await deleteFromR2(photo.r2Key);
-      await (db as any).photo.delete({ where: { id: photo.id } });
+      await db.photo.delete({ where: { id: photo.id } });
       deleted++;
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Unknown error";

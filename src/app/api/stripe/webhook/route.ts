@@ -51,7 +51,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
           const proUntil = session.subscription
             ? await periodEndFromSubscriptionId(session.subscription as string)
             : oneYearFromNow();
-          await (db as any).user.update({
+          await db.user.update({
             where: { id: session.metadata.userId },
             data: {
               plan: "pro",
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       case "customer.subscription.paused": {
         const sub = event.data.object as Stripe.Subscription;
         const customerId = sub.customer as string;
-        await (db as any).user.updateMany({
+        await db.user.updateMany({
           where: { stripeId: customerId },
           data: { plan: "free" },
         });
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
       case "customer.subscription.resumed": {
         const sub = event.data.object as Stripe.Subscription;
-        await (db as any).user.updateMany({
+        await db.user.updateMany({
           where: { stripeId: sub.customer as string },
           data: { plan: "pro", proUntil: periodEndFromSubscription(sub) },
         });
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         const subscriptionRef = invoice.parent?.subscription_details?.subscription;
         const subscriptionId = typeof subscriptionRef === "string" ? subscriptionRef : subscriptionRef?.id;
         if (customerId && subscriptionId) {
-          await (db as any).user.updateMany({
+          await db.user.updateMany({
             where: { stripeId: customerId },
             data: { plan: "pro", proUntil: await periodEndFromSubscriptionId(subscriptionId) },
           });

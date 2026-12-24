@@ -18,7 +18,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         : process.env.STRIPE_PRO_PRICE_ID!;
 
     const userId = (session.user as { id: string }).id;
-    const user = await (db as any).user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: userId },
       select: { id: true, email: true, stripeId: true, plan: true },
     });
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         metadata: { userId: user.id },
       });
       customerId = customer.id;
-      await (db as any).user.update({
+      await db.user.update({
         where: { id: userId },
         data: { stripeId: customerId },
       });

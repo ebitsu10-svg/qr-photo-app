@@ -12,7 +12,7 @@ class EmailSigninError extends AuthError {
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PrismaAdapter(db as any),
+  adapter: PrismaAdapter(db),
   providers: [
     Credentials({
       credentials: {
@@ -29,7 +29,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           if (!success) return null;
         }
 
-        const user = await (db as any).user.findUnique({
+        const user = await db.user.findUnique({
           where: { email },
         });
         if (!user?.password) return null;

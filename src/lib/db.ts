@@ -13,7 +13,7 @@ function createPrismaClient() {
   }
   const pool = new Pool({ connectionString });
   const adapter = new PrismaPg(pool);
-  return new PrismaClient({ adapter } as any);
+  return new PrismaClient({ adapter });
 }
 
 export const db: PrismaClient =

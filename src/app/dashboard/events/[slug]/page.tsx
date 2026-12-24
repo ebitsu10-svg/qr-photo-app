@@ -22,7 +22,7 @@ export default async function EventPage({ params }: Props) {
 
   const userId = (session.user as { id: string }).id;
 
-  const event = await (db as any).event.findUnique({
+  const event = await db.event.findUnique({
     where: { slug },
     include: {
       photos: { orderBy: { uploadedAt: "desc" } },
@@ -129,7 +129,7 @@ export default async function EventPage({ params }: Props) {
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-            {event.photos.map((photo: any) => (
+            {event.photos.map((photo) => (
               <a
                 key={photo.id}
                 href={getPublicUrl(photo.r2Key)}

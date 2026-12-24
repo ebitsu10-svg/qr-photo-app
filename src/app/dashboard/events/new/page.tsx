@@ -13,7 +13,7 @@ export default async function NewEventPage() {
   if (!session?.user) redirect("/auth/signin");
   const userId = (session.user as { id: string }).id;
 
-  const user = await (db as any).user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: { plan: true, _count: { select: { events: true } } },
   });
@@ -66,7 +66,7 @@ export default async function NewEventPage() {
 
           const slug = generateSlug(name);
 
-          await (db as any).event.create({
+          await db.event.create({
             data: { ownerId: userId, name, slug },
           });
 
@@ -99,12 +99,12 @@ export default async function NewEventPage() {
           >
             Create event
           </button>
-          <a
+          <Link
             href="/dashboard"
             className="rounded-lg border border-zinc-300 px-5 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 transition-colors dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             Cancel
-          </a>
+          </Link>
         </div>
       </form>
     </div>

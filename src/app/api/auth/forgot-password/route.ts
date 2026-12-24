@@ -21,7 +21,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     if (!success) return NextResponse.json({ success: true });
   }
 
-  const user = await (db as any).user.findUnique({
+  const user = await db.user.findUnique({
     where: { email: normalizedEmail },
     select: { id: true, email: true, password: true, locale: true },
   });
@@ -32,10 +32,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
 
   // Delete any existing reset tokens for this email
-  await (db as any).passwordResetToken.deleteMany({ where: { email: user.email } });
+  await db.passwordResetToken.deleteMany({ where: { email: user.email } });
 
   const token = crypto.randomBytes(32).toString("hex");
-  await (db as any).passwordResetToken.create({
+  await db.passwordResetToken.create({
     data: {
       email: user.email,
       token,
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // reply here would reveal that the account exists.
   after(async () => {
     try {
-      await sendPasswordResetEmail({ to: user.email, resetUrl, locale: user.locale ?? "en" });
+      await sendPasswordResetEmail({ to: user.email, resetUrl, locale: user.locale === "es" ? "es" : "en" });
     } catch (err) {
       console.error("[forgot-password] reset email failed", err);
     }

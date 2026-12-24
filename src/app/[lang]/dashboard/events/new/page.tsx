@@ -24,7 +24,7 @@ export default async function NewEventPage({
   const dict = await getDictionary(lang);
   const d = dict.dashboard;
 
-  const user = await (db as any).user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: { plan: true, _count: { select: { events: true } } },
   });
@@ -69,7 +69,7 @@ export default async function NewEventPage({
           const locale = (formData.get("locale") as string) || "en";
           if (!name) return;
           const slug = generateSlug(name);
-          await (db as any).event.create({ data: { ownerId: userId, name, slug } });
+          await db.event.create({ data: { ownerId: userId, name, slug } });
           redirect(`/${locale}/dashboard/events/${slug}`);
         }}
         className="space-y-5 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"

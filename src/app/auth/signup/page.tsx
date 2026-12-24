@@ -70,11 +70,11 @@ export default async function SignUpPage({
             if (password.length < 8) redirect(base + "short");
             if (password !== confirm) redirect(base + "mismatch");
 
-            const existing = await (db as any).user.findUnique({ where: { email } });
+            const existing = await db.user.findUnique({ where: { email } });
             if (existing) redirect(base + "exists");
 
             const hash = await bcrypt.hash(password, 12);
-            await (db as any).user.create({
+            await db.user.create({
               data: { email, password: hash },
             });
 

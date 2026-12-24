@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getPublicUrl } from "@/lib/r2";
-import { zipSync, strToU8 } from "fflate";
+import { zipSync } from "fflate";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -15,7 +15,7 @@ export async function GET(req: NextRequest, { params }: Props): Promise<NextResp
   }
 
   const userId = (session.user as { id: string }).id;
-  const event = await (db as any).event.findUnique({
+  const event = await db.event.findUnique({
     where: { slug },
     include: { photos: { orderBy: { uploadedAt: "asc" } } },
   });
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest, { params }: Props): Promise<NextResp
 
   // Fetch all photos in parallel
   const fetched = await Promise.all(
-    event.photos.map(async (photo: any) => {
+    event.photos.map(async (photo) => {
       const url = getPublicUrl(photo.r2Key);
       const res = await fetch(url);
       if (!res.ok) return null;

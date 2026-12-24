@@ -27,7 +27,7 @@ export default async function EventPage({ params }: { params: Params }) {
   const dict = await getDictionary(lang);
   const d = dict.dashboard;
 
-  const event = await (db as any).event.findUnique({
+  const event = await db.event.findUnique({
     where: { slug },
     include: {
       photos: { orderBy: { uploadedAt: "desc" } },
@@ -112,7 +112,7 @@ export default async function EventPage({ params }: { params: Params }) {
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-            {event.photos.map((photo: any) => (
+            {event.photos.map((photo) => (
               <a key={photo.id} href={getPublicUrl(photo.r2Key)} target="_blank" rel="noopener noreferrer"
                 className="group relative aspect-square overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-800">
                 <Image src={getPublicUrl(photo.r2Key)} alt={photo.filename} fill

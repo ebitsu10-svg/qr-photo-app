@@ -12,7 +12,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
   }
 
-  const record = await (db as any).passwordResetToken.findUnique({ where: { token } });
+  const record = await db.passwordResetToken.findUnique({ where: { token } });
 
   if (!record || new Date() > record.expires) {
     return NextResponse.json({ error: "Reset link is invalid or has expired" }, { status: 400 });
@@ -20,12 +20,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   const hashed = await bcrypt.hash(password, 12);
 
-  await (db as any).user.update({
+  await db.user.update({
     where: { email: record.email },
     data: { password: hashed },
   });
 
-  await (db as any).passwordResetToken.delete({ where: { token } });
+  await db.passwordResetToken.delete({ where: { token } });
 
   return NextResponse.json({ success: true });
 }

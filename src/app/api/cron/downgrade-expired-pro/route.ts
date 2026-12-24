@@ -19,7 +19,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const result = await (db as any).user.updateMany({
+  const result = await db.user.updateMany({
     where: { plan: "pro", proUntil: { lt: proGraceCutoff() } },
     data: { plan: "free" },
   });

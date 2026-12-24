@@ -11,7 +11,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     const userId = (session.user as { id: string }).id;
-    const user = await (db as any).user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: userId },
       select: { stripeId: true },
     });
