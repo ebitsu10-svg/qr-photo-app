@@ -46,7 +46,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       from: process.env.EMAIL_FROM ?? "noreply@example.com",
       async sendVerificationRequest({ identifier: to, url }) {
         const callbackUrl = new URL(url).searchParams.get("callbackUrl") ?? "";
-        const locale = callbackUrl.startsWith("/es/") || callbackUrl === "/es" ? "es" : "en";
+        // Auth.js makes callbackUrl absolute, so compare only its path.
+        const { pathname } = new URL(callbackUrl, url);
+        const locale = pathname.startsWith("/es/") || pathname === "/es" ? "es" : "en";
         try {
           const { sendSignInEmail } = await import("@/lib/email");
           await sendSignInEmail({ to, url, locale });
