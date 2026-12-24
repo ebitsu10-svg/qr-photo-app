@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { proGraceCutoff } from "@/lib/pro-grace";
 import { deleteFromR2 } from "@/lib/r2";
 
 export const dynamic = "force-dynamic";
@@ -19,11 +20,18 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   const cutoff = new Date(Date.now() - RETENTION_MS);
 
-  // Only delete photos whose event owner is NOT on the Pro plan
+  // Only delete photos whose event owner is NOT on the Pro plan, and whose
+  // grace period (if they used to be Pro) is over. The Stripe webhook sets the
+  // plan to free as soon as a subscription ends, so the plan alone isn't enough.
   const expiredPhotos = await (db as any).photo.findMany({
     where: {
       uploadedAt: { lt: cutoff },
-      event: { owner: { plan: { not: "pro" } } },
+      event: {
+        owner: {
+          plan: { not: "pro" },
+          OR: [{ proUntil: null }, { proUntil: { lt: proGraceCutoff() } }],
+        },
+      },
     },
     select: { id: true, r2Key: true },
   });
