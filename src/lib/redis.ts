@@ -6,12 +6,13 @@ import { Ratelimit } from "@upstash/ratelimit";
 export const redis = Redis.fromEnv();
 
 /**
- * Rate limiter: 20 uploads per IP per 10 minutes.
+ * Rate limiter: 200 upload requests per IP per 10 minutes. Guests on a venue's
+ * Wi-Fi share one IP, and a large batch of photos takes several requests.
  * Used by the upload handler to prevent abuse.
  */
 export const uploadRatelimit = new Ratelimit({
   redis,
-  limiter: Ratelimit.slidingWindow(20, "10 m"),
+  limiter: Ratelimit.slidingWindow(200, "10 m"),
   analytics: true,
   prefix: "ratelimit:upload",
 });
