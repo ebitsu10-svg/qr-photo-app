@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
 
 export default function DownloadButton({ slug }: { slug: string }) {
   const [loading, setLoading] = useState(false);
@@ -30,9 +31,10 @@ export default function DownloadButton({ slug }: { slug: string }) {
     <button
       onClick={handleDownload}
       disabled={loading}
-      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium hover:bg-zinc-50 transition-colors disabled:opacity-60 dark:border-zinc-700 dark:hover:bg-zinc-800"
+      className="btn btn-secondary shrink-0"
     >
-      {loading ? "Zipping…" : "⬇ Download all"}
+      <Icon name="download" className="size-4" />
+      {loading ? "Zipping…" : "Download all"}
     </button>
   );
 }

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDictionary, isLocale } from "../dictionaries";
+import { Icon, IconTile } from "@/components/Icon";
 import { ManageSubscriptionButton } from "@/components/ManageSubscriptionButton";
 import type { Metadata } from "next";
 
@@ -34,19 +35,19 @@ export default async function DashboardPage({
   const isPro = user?.plan === "pro";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-black dark:text-white">{d.title}</h1>
-          <div className="flex items-center gap-2 mt-0.5">
-            <p className="text-sm text-zinc-500">
+          <h1 className="page-title">{d.title}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <p className="text-body">
               {events.length === 0
                 ? d.noEventsDesc
                 : `${events.length} ${events.length === 1 ? d.event : d.events}`}
             </p>
             {isPro ? (
               <>
-                <span className="rounded-full bg-black px-2 py-0.5 text-xs font-semibold text-white dark:bg-white dark:text-black">Pro</span>
+                <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">Pro</span>
                 <ManageSubscriptionButton
                   label={d.manageSubscription}
                   loadingLabel={d.redirecting}
@@ -55,7 +56,7 @@ export default async function DashboardPage({
               </>
             ) : (
               <Link href={`/${lang}/dashboard/upgrade`}
-                className="rounded-full border border-amber-400 px-2 py-0.5 text-xs font-semibold text-amber-600 hover:bg-amber-50 transition-colors dark:text-amber-400">
+                className="link text-sm">
                 {d.upgradeLabel}
               </Link>
             )}
@@ -63,51 +64,51 @@ export default async function DashboardPage({
         </div>
         <Link
           href={`/${lang}/dashboard/events/new`}
-          className="rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-black dark:hover:bg-zinc-100"
+          className="btn btn-primary"
         >
           {d.newEvent}
         </Link>
       </div>
 
       {events.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-8 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900">
-          <span className="text-5xl">🎉</span>
-          <h2 className="mt-4 text-lg font-semibold text-black dark:text-white">{d.noEventsTitle}</h2>
-          <p className="mt-1 text-sm text-zinc-500">{d.noEventsDesc}</p>
+        <div className="card flex flex-col items-center px-6 py-20 text-center">
+          <IconTile emoji="🎉" />
+          <h2 className="mt-6 text-xl font-semibold tracking-tight text-ink">{d.noEventsTitle}</h2>
+          <p className="mt-2 text-body">{d.noEventsDesc}</p>
           <Link
             href={`/${lang}/dashboard/events/new`}
-            className="mt-6 inline-block rounded-lg bg-black px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-black"
+            className="btn btn-primary mt-8"
           >
             {d.createFirstEvent}
           </Link>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
             <Link
               key={event.id}
               href={`/${lang}/dashboard/events/${event.slug}`}
-              className="group rounded-xl border border-zinc-200 bg-white p-5 hover:border-zinc-400 hover:shadow-sm transition-all dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600"
+              className="card group flex flex-col p-6 transition-shadow hover:shadow-lift"
             >
               <div className="flex items-start justify-between">
                 <div className="space-y-1 min-w-0">
-                  <h2 className="font-semibold text-black dark:text-white truncate group-hover:underline">
+                  <h2 className="truncate text-lg font-semibold tracking-tight text-ink transition-colors group-hover:text-accent">
                     {event.name}
                   </h2>
-                  <p className="text-xs text-zinc-400">/{event.slug}</p>
+                  <p className="truncate text-sm text-subtle">/{event.slug}</p>
                 </div>
                 <span className={`ml-3 shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
                   event.active
-                    ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-400"
-                    : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800"
+                    ? "bg-accent-soft text-accent"
+                    : "bg-sunken text-subtle"
                 }`}>
                   {event.active ? d.active : d.inactive}
                 </span>
               </div>
-              <div className="mt-4 flex items-center gap-4 text-sm text-zinc-500">
-                <span>📷 {event._count.photos} {event._count.photos === 1 ? d.photo : d.photos}</span>
-                <span>🔍 {event.scanCount} {event.scanCount === 1 ? d.scan : d.scans}</span>
-                <span className="ml-auto text-xs">
+              <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-body">
+                <span className="flex items-center gap-1.5"><Icon name="camera" className="size-4 text-subtle" /> {event._count.photos} {event._count.photos === 1 ? d.photo : d.photos}</span>
+                <span className="flex items-center gap-1.5"><Icon name="scan" className="size-4 text-subtle" /> {event.scanCount} {event.scanCount === 1 ? d.scan : d.scans}</span>
+                <span className="ml-auto text-subtle">
                   {new Date(event.createdAt).toLocaleDateString(lang === "es" ? "es-MX" : "en-US")}
                 </span>
               </div>

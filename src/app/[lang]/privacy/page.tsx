@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Wordmark } from "@/components/Brand";
 import { getDictionary, isLocale } from "../dictionaries";
 import type { Metadata } from "next";
 
@@ -18,29 +19,32 @@ export default async function PrivacyPage({ params }: { params: Params }) {
   const t = dict.privacy;
 
   return (
-    <main className="bg-white dark:bg-black">
-      <div className="mx-auto max-w-3xl px-4 py-16">
+    <main>
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
+        <div className="mb-12">
+          <Wordmark />
+        </div>
         <Link
           href={`/${lang}`}
-          className="text-sm text-zinc-500 hover:text-black dark:hover:text-white transition-colors"
+          className="link text-sm"
         >
           {t.backHome}
         </Link>
 
-        <h1 className="mt-6 text-3xl sm:text-4xl font-bold tracking-tight text-black dark:text-white">
+        <h1 className="section-title mt-6">
           {t.title}
         </h1>
-        <p className="mt-2 text-sm text-zinc-500">{t.lastUpdated}</p>
+        <p className="mt-3 text-sm text-subtle">{t.lastUpdated}</p>
 
-        <p className="mt-8 text-zinc-600 dark:text-zinc-400 leading-relaxed">{t.intro}</p>
+        <p className="mt-8 text-lg text-body">{t.intro}</p>
 
-        <div className="mt-10 space-y-10">
+        <div className="mt-12 space-y-12">
           {t.sections.map((section) => (
             <section key={section.heading}>
-              <h2 className="text-lg font-semibold text-black dark:text-white">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">
                 {section.heading}
               </h2>
-              <div className="mt-3 space-y-3 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              <div className="mt-3 space-y-4 text-body">
                 {section.paragraphs.map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}
@@ -59,10 +63,10 @@ export default async function PrivacyPage({ params }: { params: Params }) {
           ))}
         </div>
 
-        <div className="mt-12 border-t border-zinc-100 pt-6 dark:border-zinc-900">
+        <div className="mt-14">
           <Link
             href={`/${lang}/${t.viewOtherHref}`}
-            className="text-sm font-medium text-black underline underline-offset-2 dark:text-white"
+            className="link"
           >
             {t.viewOther} →
           </Link>

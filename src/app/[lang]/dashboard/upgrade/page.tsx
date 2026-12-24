@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
+import { Icon } from "@/components/Icon";
 
 // Translations are baked in at build time per locale via useParams.
 // The actual strings come from the server page in a real app — here we
@@ -69,6 +70,15 @@ const DICT = {
 
 type Locale = keyof typeof DICT;
 
+function Feature({ missing, children }: { missing?: boolean; children: React.ReactNode }) {
+  return (
+    <li className={`flex gap-2.5 ${missing ? "text-subtle" : ""}`}>
+      <Icon name={missing ? "cross" : "check"} className={`mt-0.5 size-4.5 ${missing ? "" : "text-accent"}`} />
+      {missing ? <s>{children}</s> : <span>{children}</span>}
+    </li>
+  );
+}
+
 export default function UpgradePage() {
   const params = useParams<{ lang: string }>();
   const lang = (params.lang in DICT ? params.lang : "en") as Locale;
@@ -100,71 +110,71 @@ export default function UpgradePage() {
   };
 
   return (
-    <div className="max-w-lg space-y-8">
+    <div className="space-y-10">
       <div>
-        <h1 className="text-2xl font-bold text-black dark:text-white">{d.title}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{d.subtitle}</p>
+        <h1 className="page-title">{d.title}</h1>
+        <p className="mt-2 text-lg text-body">{d.subtitle}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3">
         {/* Free */}
-        <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-sm font-semibold text-zinc-500">{d.freePlanName}</p>
-          <p className="mt-1 text-2xl font-bold text-black dark:text-white">$0</p>
-          <ul className="mt-4 space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-            {d.freeFeatures.map((f) => <li key={f}>✓ {f}</li>)}
-            {d.freeMissing.map((f) => <li key={f} className="text-zinc-400">✗ {f}</li>)}
+        <div className="card p-7">
+          <p className="font-semibold text-ink">{d.freePlanName}</p>
+          <p className="mt-3 text-4xl font-semibold tracking-tight text-ink">$0</p>
+          <ul className="mt-7 mb-8 space-y-3 text-sm text-body">
+            {d.freeFeatures.map((f) => <Feature key={f}>{f}</Feature>)}
+            {d.freeMissing.map((f) => <Feature key={f} missing>{f}</Feature>)}
           </ul>
         </div>
 
         {/* Pro Monthly */}
-        <div className="flex flex-col rounded-xl border-2 border-black bg-white p-5 dark:border-white dark:bg-zinc-900">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold">{d.proMonthlyName}</p>
-            <span className="rounded-full bg-black px-2 py-0.5 text-xs font-semibold text-white dark:bg-white dark:text-black">
+        <div className="flex flex-col rounded-xl bg-surface p-7 shadow-lift ring-2 ring-accent">
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-semibold text-ink">{d.proMonthlyName}</p>
+            <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-on-accent">
               {d.proMonthlyBadge}
             </span>
           </div>
-          <p className="mt-1 text-2xl font-bold text-black dark:text-white">
-            $9.99<span className="text-sm font-normal text-zinc-500">/mo</span>
+          <p className="mt-3 text-4xl font-semibold tracking-tight text-ink">
+            $9.99<span className="text-base font-normal tracking-normal text-subtle">/mo</span>
           </p>
-          <ul className="mt-4 space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-            {d.proFeatures.map((f) => <li key={f}>✓ {f}</li>)}
+          <ul className="mt-7 mb-8 space-y-3 text-sm text-body">
+            {d.proFeatures.map((f) => <Feature key={f}>{f}</Feature>)}
           </ul>
           <button onClick={() => handleUpgrade("month")} disabled={loading !== null}
-            className="mt-5 w-full rounded-xl bg-black py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-black dark:hover:bg-zinc-100">
+            className="btn btn-primary mt-auto w-full">
             {loading === "month" ? d.redirecting : d.chooseMonthly}
           </button>
         </div>
 
         {/* Pro Annual */}
-        <div className="flex flex-col rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold">{d.proAnnualName}</p>
-            <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700 dark:bg-green-900 dark:text-green-400">
+        <div className="card flex flex-col p-7">
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-semibold text-ink">{d.proAnnualName}</p>
+            <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
               {d.proAnnualBadge}
             </span>
           </div>
-          <p className="mt-1 text-2xl font-bold text-black dark:text-white">
-            $80<span className="text-sm font-normal text-zinc-500">/yr</span>
+          <p className="mt-3 text-4xl font-semibold tracking-tight text-ink">
+            $80<span className="text-base font-normal tracking-normal text-subtle">/yr</span>
           </p>
-          <ul className="mt-4 space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-            {d.proFeatures.map((f) => <li key={f}>✓ {f}</li>)}
+          <ul className="mt-7 mb-8 space-y-3 text-sm text-body">
+            {d.proFeatures.map((f) => <Feature key={f}>{f}</Feature>)}
           </ul>
           <button onClick={() => handleUpgrade("year")} disabled={loading !== null}
-            className="mt-5 w-full rounded-xl border border-black py-2.5 text-sm font-semibold text-black transition-colors hover:bg-zinc-100 disabled:opacity-60 dark:border-white dark:text-white dark:hover:bg-zinc-800">
+            className="btn btn-secondary mt-auto w-full">
             {loading === "year" ? d.redirecting : d.chooseAnnual}
           </button>
         </div>
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600 dark:bg-red-950 dark:text-red-400">
+        <p role="alert" className="notice notice-error">
           {error}
         </p>
       )}
 
-      <p className="text-center text-xs text-zinc-400">{d.stripeFooter}</p>
+      <p className="max-w-3xl text-sm text-subtle">{d.stripeFooter}</p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
+import { BrandMark } from "@/components/Brand";
 import { getDictionary, isLocale } from "../../dictionaries";
 import { UploadForm } from "./_components/UploadForm";
 import type { Metadata } from "next";
@@ -62,27 +63,27 @@ export default async function UploadPage({ params }: { params: Params }) {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-white px-4 py-12 dark:bg-black">
+    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-md space-y-8">
-        <div className="text-center space-y-2">
-          <span className="text-5xl">📸</span>
-          <h1 className="text-2xl font-bold text-black dark:text-white">{event.name}</h1>
+        <div className="flex flex-col items-center text-center">
+          <BrandMark className="size-12" />
+          <h1 className="mt-6 text-3xl font-semibold tracking-tight text-balance break-words text-ink">{event.name}</h1>
           {event.active ? (
-            <p className="text-sm text-zinc-500">{u.uploadDesc}</p>
+            <p className="mt-2 text-body">{u.uploadDesc}</p>
           ) : (
-            <p className="text-sm text-red-500">{u.closedDesc}</p>
+            <p className="mt-2 text-body">{u.closedDesc}</p>
           )}
         </div>
 
         {event.active ? (
           <UploadForm slug={slug} eventName={event.name} t={formT} />
         ) : (
-          <div className="rounded-xl border border-dashed border-zinc-300 px-8 py-12 text-center dark:border-zinc-700">
-            <p className="text-sm text-zinc-400">{u.closedOrganizer}</p>
+          <div className="card px-8 py-12 text-center">
+            <p className="text-body">{u.closedOrganizer}</p>
           </div>
         )}
 
-        <p className="text-center text-xs text-zinc-400">{u.poweredBy}</p>
+        <p className="text-center text-xs text-subtle">{u.poweredBy}</p>
       </div>
     </main>
   );

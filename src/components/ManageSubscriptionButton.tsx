@@ -36,7 +36,7 @@ export function ManageSubscriptionButton({
     <button
       onClick={handleClick}
       disabled={loading}
-      className="rounded-full border border-zinc-300 px-2 py-0.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+      className="link cursor-pointer text-sm disabled:opacity-60"
     >
       {loading ? loadingLabel : label}
     </button>

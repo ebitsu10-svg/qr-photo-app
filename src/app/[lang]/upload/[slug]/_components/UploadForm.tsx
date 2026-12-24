@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useCallback } from "react";
+import { Icon } from "@/components/Icon";
 
 export type UploadFormT = {
   tapToChoose: string;
@@ -213,15 +214,17 @@ export function UploadForm({
         onDrop={handleDrop}
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
-        className={`relative cursor-pointer rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors ${
+        className={`relative flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed px-6 py-14 text-center transition-colors ${
           dragOver
-            ? "border-black bg-zinc-50 dark:border-white dark:bg-zinc-800"
-            : "border-zinc-300 hover:border-zinc-400 dark:border-zinc-600 dark:hover:border-zinc-400"
+            ? "border-accent bg-accent-soft"
+            : "border-line bg-surface hover:border-accent"
         }`}
       >
-        <span className="text-4xl">📷</span>
-        <p className="mt-3 text-sm font-medium text-zinc-700 dark:text-zinc-300">{t.tapToChoose}</p>
-        <p className="mt-1 text-xs text-zinc-400">{t.formatsHint}</p>
+        <span className="flex size-14 items-center justify-center rounded-xl bg-accent-soft text-accent">
+          <Icon name="camera" className="size-7" />
+        </span>
+        <p className="mt-5 text-lg font-semibold tracking-tight text-ink">{t.tapToChoose}</p>
+        <p className="mt-1 text-sm text-subtle">{t.formatsHint}</p>
         <input
           ref={inputRef}
           type="file"
@@ -241,7 +244,7 @@ export function UploadForm({
       {selected.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {selected.map((p) => (
-            <div key={p.url} className="relative aspect-square overflow-hidden rounded-lg bg-zinc-100">
+            <div key={p.url} className="relative aspect-square overflow-hidden rounded-lg bg-sunken">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.url} alt={p.file.name} className="h-full w-full object-cover" />
             </div>
@@ -254,7 +257,7 @@ export function UploadForm({
         <button
           onClick={handleUpload}
           disabled={isWorking}
-          className="w-full rounded-xl bg-black py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-black dark:hover:bg-zinc-100"
+          className="btn btn-primary btn-lg w-full"
         >
           {isWorking
             ? progress
@@ -266,14 +269,15 @@ export function UploadForm({
       {results.length > 0 && (
         <div className="space-y-2">
           {okCount > 0 && (
-            <div className="rounded-xl bg-green-50 px-4 py-3 text-center dark:bg-green-950">
-              <p className="text-sm font-semibold text-green-700 dark:text-green-400">
-                ✅ {okCount} {okCount === 1 ? t.successSingular : t.successPlural} {eventName}!
+            <div className="notice notice-success py-4 text-center">
+              <p className="flex items-center justify-center gap-2 font-semibold">
+                <Icon name="check" />
+                <span>{okCount} {okCount === 1 ? t.successSingular : t.successPlural} {eventName}!</span>
               </p>
               {state === "done" && (
                 <button
                   onClick={() => { setState("idle"); setResults([]); }}
-                  className="mt-2 text-xs text-green-600 underline underline-offset-2 dark:text-green-500"
+                  className="mt-2 cursor-pointer text-sm underline underline-offset-4"
                 >
                   {t.uploadMore}
                 </button>
@@ -281,7 +285,7 @@ export function UploadForm({
             </div>
           )}
           {results.filter((r) => !r.ok).map((r, i) => (
-            <div key={i} className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+            <div key={i} className="notice notice-error break-words">
               <span className="font-medium">{r.filename}:</span> {r.error}
             </div>
           ))}

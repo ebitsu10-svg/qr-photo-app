@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { getDictionary, isLocale } from "../../../dictionaries";
+import { IconTile } from "@/components/Icon";
 import type { Metadata } from "next";
 import DownloadButton from "@/app/dashboard/events/[slug]/_components/DownloadButton";
 
@@ -41,19 +42,19 @@ export default async function EventPage({ params }: { params: Params }) {
   const qrDataUrl = await generateQrDataUrl(uploadUrl);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-12">
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-sm text-zinc-400 mb-1">
-            <Link href={`/${lang}/dashboard`} className="hover:text-zinc-600 dark:hover:text-zinc-300">
+        <div className="min-w-0">
+          <div className="mb-3 flex items-center gap-2 text-sm text-subtle">
+            <Link href={`/${lang}/dashboard`} className="link">
               {d.eventsLink}
             </Link>
             <span>/</span>
-            <span>{event.name}</span>
+            <span className="truncate">{event.name}</span>
           </div>
-          <h1 className="text-2xl font-bold text-black dark:text-white">{event.name}</h1>
-          <p className="text-sm text-zinc-500 mt-0.5">
+          <h1 className="page-title break-words">{event.name}</h1>
+          <p className="mt-2 text-body">
             {event._count.photos} {event._count.photos === 1 ? d.photo : d.photos}
             {" · "}
             {event.scanCount} {event.scanCount === 1 ? d.scan : d.scans}
@@ -61,36 +62,36 @@ export default async function EventPage({ params }: { params: Params }) {
         </div>
         <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
           event.active
-            ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-400"
-            : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800"
+            ? "bg-accent-soft text-accent"
+            : "bg-sunken text-subtle"
         }`}>
           {event.active ? d.active : d.inactive}
         </span>
       </div>
 
       {/* QR + upload link */}
-      <div className="flex flex-col sm:flex-row gap-6 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="flex flex-col items-center gap-3">
+      <div className="card flex flex-col gap-8 p-6 sm:flex-row sm:gap-10 sm:p-8">
+        <div className="flex shrink-0 flex-col items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qrDataUrl} alt={`QR code for ${event.name}`} width={160} height={160}
-            className="rounded-lg border border-zinc-200 dark:border-zinc-700"
+          <img src={qrDataUrl} alt={`QR code for ${event.name}`} width={184} height={184}
+            className="rounded-lg ring-1 ring-line"
           />
           <a href={qrDataUrl} download={`${slug}-qr.png`}
-            className="text-xs text-zinc-500 hover:text-black dark:hover:text-white transition-colors underline underline-offset-2">
+            className="link text-sm">
             {d.downloadQr}
           </a>
         </div>
-        <div className="flex flex-col justify-center gap-3 min-w-0">
+        <div className="flex min-w-0 flex-col justify-center gap-5">
           <div>
-            <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{d.guestUploadLink}</p>
-            <p className="text-xs text-zinc-400 mb-2">{d.guestUploadLinkDesc}</p>
-            <code className="block rounded-md bg-zinc-100 px-3 py-2 text-xs text-zinc-700 break-all dark:bg-zinc-800 dark:text-zinc-300">
+            <p className="text-lg font-semibold tracking-tight text-ink">{d.guestUploadLink}</p>
+            <p className="mt-1 mb-4 text-body">{d.guestUploadLinkDesc}</p>
+            <code className="block rounded-lg bg-sunken px-4 py-3 text-sm break-all text-ink">
               {uploadUrl}
             </code>
           </div>
           <div className="flex gap-2 flex-wrap">
             <Link href={`/${lang}/upload/${slug}`} target="_blank"
-              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium hover:bg-zinc-50 transition-colors dark:border-zinc-700 dark:hover:bg-zinc-800">
+              className="btn btn-secondary">
               {d.previewUpload}
             </Link>
           </div>
@@ -98,23 +99,23 @@ export default async function EventPage({ params }: { params: Params }) {
       </div>
 
       {/* Photo gallery */}
-      <div className="space-y-4">
+      <div className="space-y-6">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="text-lg font-semibold text-black dark:text-white">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">
             {d.photosTitle} ({event._count.photos})
           </h2>
           {event.photos.length > 0 && <DownloadButton slug={slug} />}
         </div>
         {event.photos.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-8 py-12 text-center dark:border-zinc-700 dark:bg-zinc-900">
-            <span className="text-4xl">📷</span>
-            <p className="mt-3 text-sm text-zinc-500">{d.noPhotos}</p>
+          <div className="card flex flex-col items-center px-6 py-16 text-center">
+            <IconTile emoji="📸" />
+            <p className="mt-5 text-body">{d.noPhotos}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {event.photos.map((photo) => (
               <a key={photo.id} href={getPublicUrl(photo.r2Key)} target="_blank" rel="noopener noreferrer"
-                className="group relative aspect-square overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-800">
+                className="group relative aspect-square overflow-hidden rounded-xl bg-sunken">
                 <Image src={getPublicUrl(photo.r2Key)} alt={photo.filename} fill
                   className="object-cover transition-transform group-hover:scale-105"
                   sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"

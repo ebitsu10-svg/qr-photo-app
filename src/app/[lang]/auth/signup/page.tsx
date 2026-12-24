@@ -4,6 +4,7 @@ import { AuthError } from "next-auth";
 import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import Link from "next/link";
+import { AuthShell } from "@/components/Brand";
 import { getDictionary, isLocale } from "../../dictionaries";
 import type { Metadata } from "next";
 
@@ -43,18 +44,9 @@ export default async function SignUpPage({
   const errMsg = errorMessage(sp.error);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 bg-white dark:bg-black">
-      <div className="w-full max-w-sm space-y-8">
-        <div className="text-center space-y-2">
-          <span className="text-4xl">📸</span>
-          <h1 className="text-2xl font-bold tracking-tight text-black dark:text-white">
-            {d.signUpTitle}
-          </h1>
-          <p className="text-sm text-zinc-500">{d.signUpSubtitle}</p>
-        </div>
-
+    <AuthShell lang={lang} title={d.signUpTitle} subtitle={d.signUpSubtitle}>
         {errMsg && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="notice notice-error">
             {errMsg}
           </div>
         )}
@@ -94,30 +86,30 @@ export default async function SignUpPage({
           <input type="hidden" name="locale" value={lang} />
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+            <label htmlFor="email" className="field-label">
               {d.emailLabel}
             </label>
             <input id="email" name="email" type="email" autoComplete="email" required
               placeholder={d.emailPlaceholder}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-white dark:focus:ring-white"
+              className="field"
             />
           </div>
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+            <label htmlFor="password" className="field-label">
               {d.passwordLabel}
             </label>
             <input id="password" name="password" type="password" autoComplete="new-password" required minLength={8}
               placeholder={d.passwordHint}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-white dark:focus:ring-white"
+              className="field"
             />
           </div>
           <div>
-            <label htmlFor="confirm" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+            <label htmlFor="confirm" className="field-label">
               {d.confirmPasswordLabel}
             </label>
             <input id="confirm" name="confirm" type="password" autoComplete="new-password" required
               placeholder={d.confirmPasswordPlaceholder}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-white dark:focus:ring-white"
+              className="field"
             />
           </div>
           <div className="flex items-start gap-2">
@@ -126,13 +118,13 @@ export default async function SignUpPage({
               name="agreeToTerms"
               type="checkbox"
               required
-              className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-black focus:ring-black dark:border-zinc-700 dark:bg-zinc-900 dark:focus:ring-white"
+              className="mt-0.5 size-4 shrink-0 accent-accent"
             />
-            <label htmlFor="agreeToTerms" className="text-xs text-zinc-500">
+            <label htmlFor="agreeToTerms" className="text-sm text-body">
               {d.agreeToTermsPrefix}{" "}
               <Link
                 href={`/${lang}/terms`}
-                className="underline underline-offset-2 hover:text-zinc-600 dark:hover:text-zinc-300"
+                className="link"
               >
                 {d.agreeToTermsLink}
               </Link>
@@ -141,21 +133,20 @@ export default async function SignUpPage({
           </div>
 
           <button type="submit"
-            className="w-full rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-black dark:hover:bg-zinc-100">
+            className="btn btn-primary w-full">
             {d.createAccountButton}
           </button>
         </form>
 
-        <p className="text-center text-sm text-zinc-500">
+        <p className="text-center text-sm text-body">
           {d.alreadyHaveAccount}{" "}
           <Link
             href={`/${lang}/auth/signin${sp.callbackUrl ? `?callbackUrl=${encodeURIComponent(sp.callbackUrl)}` : ""}`}
-            className="text-black font-medium underline underline-offset-2 dark:text-white"
+            className="link"
           >
             {d.signInLink}
           </Link>
         </p>
-      </div>
-    </main>
+    </AuthShell>
   );
 }

@@ -2,6 +2,7 @@ import { signIn, auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { AuthError } from "next-auth";
 import Link from "next/link";
+import { AuthShell } from "@/components/Brand";
 import { getDictionary, isLocale } from "../../dictionaries";
 import type { Metadata } from "next";
 
@@ -46,22 +47,14 @@ export default async function SignInPage({
     : "";
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 bg-white dark:bg-black">
-      <div className="w-full max-w-sm space-y-8">
-        <div className="text-center space-y-2">
-          <span className="text-4xl">📸</span>
-          <h1 className="text-2xl font-bold tracking-tight text-black dark:text-white">
-            {d.signInTitle}
-          </h1>
-        </div>
-
+    <AuthShell lang={lang} title={d.signInTitle}>
         {resetSuccess && (
-          <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-400">
+          <div className="notice notice-success">
             {d.resetSuccess}
           </div>
         )}
         {errMsg && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="notice notice-error">
             {errMsg}
           </div>
         )}
@@ -85,24 +78,24 @@ export default async function SignInPage({
               className="space-y-4"
             >
               <input type="hidden" name="callbackUrl" value={sp.callbackUrl ?? `/${lang}/dashboard`} />
-              <p className="text-sm text-zinc-500 text-center">{d.magicLinkHint}</p>
+              <p className="text-center text-sm text-body">{d.magicLinkHint}</p>
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                <label htmlFor="email" className="field-label">
                   {d.emailLabel}
                 </label>
                 <input id="email" name="email" type="email" autoComplete="email" required
                   placeholder={d.emailPlaceholder}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-white dark:focus:ring-white"
+                  className="field"
                 />
               </div>
               <button type="submit"
-                className="w-full rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-black dark:hover:bg-zinc-100">
+                className="btn btn-primary w-full">
                 {d.sendMagicLink}
               </button>
             </form>
-            <p className="text-center text-sm text-zinc-500">
+            <p className="text-center text-sm text-body">
               <Link href={`/${lang}/auth/signin${callbackQuery}`}
-                className="text-black underline underline-offset-2 dark:text-white">
+                className="link">
                 {d.usePassword}
               </Link>
             </p>
@@ -129,54 +122,53 @@ export default async function SignInPage({
             >
               <input type="hidden" name="callbackUrl" value={sp.callbackUrl ?? `/${lang}/dashboard`} />
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                <label htmlFor="email" className="field-label">
                   {d.emailLabel}
                 </label>
                 <input id="email" name="email" type="email" autoComplete="email" required
                   placeholder={d.emailPlaceholder}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-white dark:focus:ring-white"
+                  className="field"
                 />
               </div>
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                <label htmlFor="password" className="field-label">
                   {d.passwordLabel}
                 </label>
                 <input id="password" name="password" type="password" autoComplete="current-password" required
                   placeholder={d.passwordPlaceholder}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-white dark:focus:ring-white"
+                  className="field"
                 />
               </div>
               <div className="flex justify-end">
                 <Link href={`/${lang}/auth/forgot-password`}
-                  className="text-xs text-zinc-400 underline underline-offset-2 hover:text-zinc-600 dark:hover:text-zinc-300">
+                  className="link text-sm">
                   {d.forgotPassword}
                 </Link>
               </div>
               <button type="submit"
-                className="w-full rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-black dark:hover:bg-zinc-100">
+                className="btn btn-primary w-full">
                 {d.signInButton}
               </button>
             </form>
 
-            <div className="space-y-3 text-center text-sm text-zinc-500">
+            <div className="space-y-3 text-center text-sm text-body">
               <p>
                 {d.noAccount}{" "}
                 <Link href={`/${lang}/auth/signup${callbackQuery}`}
-                  className="text-black font-medium underline underline-offset-2 dark:text-white">
+                  className="link">
                   {d.createOne}
                 </Link>
               </p>
               <p>
                 <Link
                   href={`/${lang}/auth/signin?mode=magic${sp.callbackUrl ? `&callbackUrl=${encodeURIComponent(sp.callbackUrl)}` : ""}`}
-                  className="text-zinc-400 underline underline-offset-2 hover:text-zinc-600">
+                  className="link">
                   {d.useMagicLink}
                 </Link>
               </p>
             </div>
           </>
         )}
-      </div>
-    </main>
+    </AuthShell>
   );
 }

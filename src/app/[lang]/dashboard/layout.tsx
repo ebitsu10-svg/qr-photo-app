@@ -2,6 +2,7 @@ import { auth, signOut } from "@/lib/auth";
 import { db } from "@/lib/db";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
+import { Wordmark } from "@/components/Brand";
 import { getDictionary, isLocale } from "../dictionaries";
 import type { Metadata } from "next";
 
@@ -29,18 +30,16 @@ export default async function DashboardLayout({
   const d = dict.nav;
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
-      <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-black">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+    <div className="min-h-screen">
+      <header className="bg-surface shadow-card">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link
             href={`/${lang}/dashboard`}
-            className="flex items-center gap-2 font-semibold text-black dark:text-white"
           >
-            <span className="text-xl">📸</span>
-            <span>{d.brand}</span>
+            <Wordmark name={d.brand} />
           </Link>
           <div className="flex items-center gap-4">
-            <span className="hidden text-sm text-zinc-500 sm:block">
+            <span className="hidden text-sm text-subtle sm:block">
               {session.user.email}
             </span>
             <form
@@ -51,7 +50,7 @@ export default async function DashboardLayout({
             >
               <button
                 type="submit"
-                className="text-sm text-zinc-500 hover:text-black dark:hover:text-white transition-colors"
+                className="cursor-pointer text-sm font-medium text-body transition-colors hover:text-ink"
               >
                 {d.signOut}
               </button>
@@ -59,7 +58,7 @@ export default async function DashboardLayout({
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">{children}</main>
     </div>
   );
 }

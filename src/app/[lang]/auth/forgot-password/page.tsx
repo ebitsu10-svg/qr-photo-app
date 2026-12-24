@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { AuthShell } from "@/components/Brand";
 import { useParams } from "next/navigation";
 
 const COPY = {
@@ -65,50 +66,43 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 bg-white dark:bg-black">
-      <div className="w-full max-w-sm space-y-8">
-        <div className="text-center space-y-2">
-          <span className="text-4xl">📸</span>
-          <h1 className="text-2xl font-bold tracking-tight text-black dark:text-white">{d.title}</h1>
-        </div>
-
+    <AuthShell lang={lang} title={d.title}>
         {sent ? (
           <div className="space-y-4 text-center">
-            <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-400">
+            <div className="notice notice-success">
               {d.sent(email)}
             </div>
-            <Link href={`/${lang}/auth/signin`} className="text-sm text-zinc-500 underline underline-offset-2 hover:text-black dark:hover:text-white">
+            <Link href={`/${lang}/auth/signin`} className="link text-sm">
               {d.back}
             </Link>
           </div>
         ) : (
           <>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <p className="text-sm text-zinc-500 text-center">{d.hint}</p>
+              <p className="text-center text-sm text-body">{d.hint}</p>
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                <label htmlFor="email" className="field-label">
                   {d.emailLabel}
                 </label>
                 <input id="email" type="email" autoComplete="email" required
                   value={email} onChange={(e) => setEmail(e.target.value)}
                   placeholder={d.emailPlaceholder}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-white dark:focus:ring-white"
+                  className="field"
                 />
               </div>
-              {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+              {error && <p role="alert" className="notice notice-error">{error}</p>}
               <button type="submit" disabled={loading}
-                className="w-full rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors disabled:opacity-60 dark:bg-white dark:text-black dark:hover:bg-zinc-100">
+                className="btn btn-primary w-full">
                 {loading ? d.sending : d.submit}
               </button>
             </form>
-            <p className="text-center text-sm text-zinc-500">
-              <Link href={`/${lang}/auth/signin`} className="text-black underline underline-offset-2 dark:text-white">
+            <p className="text-center text-sm">
+              <Link href={`/${lang}/auth/signin`} className="link">
                 {d.back}
               </Link>
             </p>
           </>
         )}
-      </div>
-    </main>
+    </AuthShell>
   );
 }

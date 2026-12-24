@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSearchParams, useRouter, useParams } from "next/navigation";
 import Link from "next/link";
+import { AuthShell } from "@/components/Brand";
 
 const COPY = {
   en: {
@@ -72,53 +73,46 @@ export default function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center px-4 bg-white dark:bg-black">
-        <div className="w-full max-w-sm space-y-4 text-center">
-          <span className="text-4xl">📸</span>
-          <p className="text-sm text-zinc-500">{d.invalid}</p>
-          <Link href={`/${lang}/auth/forgot-password`} className="text-sm text-black underline underline-offset-2 dark:text-white">
+      <AuthShell lang={lang}>
+        <div className="space-y-4 text-center">
+          <p className="text-body">{d.invalid}</p>
+          <Link href={`/${lang}/auth/forgot-password`} className="link text-sm">
             {d.requestNew}
           </Link>
         </div>
-      </main>
+      </AuthShell>
     );
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 bg-white dark:bg-black">
-      <div className="w-full max-w-sm space-y-8">
-        <div className="text-center space-y-2">
-          <span className="text-4xl">📸</span>
-          <h1 className="text-2xl font-bold tracking-tight text-black dark:text-white">{d.title}</h1>
-        </div>
+    <AuthShell lang={lang} title={d.title}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+            <label htmlFor="password" className="field-label">
               {d.newPasswordLabel}
             </label>
             <input id="password" type="password" autoComplete="new-password" required minLength={8}
               value={password} onChange={(e) => setPassword(e.target.value)}
               placeholder={d.placeholder}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-white dark:focus:ring-white"
+              className="field"
             />
           </div>
           <div>
-            <label htmlFor="confirm" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+            <label htmlFor="confirm" className="field-label">
               {d.confirmLabel}
             </label>
             <input id="confirm" type="password" autoComplete="new-password" required minLength={8}
               value={confirm} onChange={(e) => setConfirm(e.target.value)}
               placeholder={d.confirmPlaceholder}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-white dark:focus:ring-white"
+              className="field"
             />
           </div>
-          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+          {error && <p role="alert" className="notice notice-error">{error}</p>}
           <button type="submit" disabled={loading}
-            className="w-full rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors disabled:opacity-60 dark:bg-white dark:text-black dark:hover:bg-zinc-100">
+            className="btn btn-primary w-full">
             {loading ? d.saving : d.submit}
           </button>
         </form>
-      </div>
-    </main>
+    </AuthShell>
   );
 }

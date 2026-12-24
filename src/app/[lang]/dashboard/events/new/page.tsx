@@ -36,14 +36,14 @@ export default async function NewEventPage({
 
   if (atLimit) {
     return (
-      <div className="max-w-lg space-y-6">
-        <h1 className="text-2xl font-bold text-black dark:text-white">{d.createEventTitle}</h1>
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-800 dark:bg-amber-950">
-          <p className="font-semibold text-amber-800 dark:text-amber-300">{d.limitTitle}</p>
-          <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">{d.limitDesc}</p>
+      <div className="mx-auto max-w-xl space-y-8">
+        <h1 className="page-title">{d.createEventTitle}</h1>
+        <div className="card p-6 sm:p-8">
+          <p className="text-lg font-semibold tracking-tight text-ink">{d.limitTitle}</p>
+          <p className="mt-2 text-body">{d.limitDesc}</p>
           <Link
             href={`/${lang}/dashboard/upgrade`}
-            className="mt-4 inline-block rounded-lg bg-black px-5 py-2 text-sm font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-black"
+            className="btn btn-primary mt-6"
           >
             {d.upgradeButton}
           </Link>
@@ -53,10 +53,10 @@ export default async function NewEventPage({
   }
 
   return (
-    <div className="max-w-lg space-y-6">
+    <div className="mx-auto max-w-xl space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-black dark:text-white">{d.createEventTitle}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{d.createEventSubtitle}</p>
+        <h1 className="page-title">{d.createEventTitle}</h1>
+        <p className="mt-2 text-body">{d.createEventSubtitle}</p>
       </div>
 
       <form
@@ -72,25 +72,25 @@ export default async function NewEventPage({
           await db.event.create({ data: { ownerId: userId, name, slug } });
           redirect(`/${locale}/dashboard/events/${slug}`);
         }}
-        className="space-y-5 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
+        className="card space-y-6 p-6 sm:p-8"
       >
         <input type="hidden" name="locale" value={lang} />
         <div>
-          <label htmlFor="name" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+          <label htmlFor="name" className="field-label">
             {d.eventNameLabel}
           </label>
           <input id="name" name="name" type="text" required maxLength={80}
             placeholder={d.eventNamePlaceholder}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-500 dark:focus:border-white"
+            className="field"
           />
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <button type="submit"
-            className="rounded-lg bg-black px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-black dark:hover:bg-zinc-100">
+            className="btn btn-primary">
             {d.createEventButton}
           </button>
           <Link href={`/${lang}/dashboard`}
-            className="rounded-lg border border-zinc-300 px-5 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 transition-colors dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
+            className="btn btn-secondary">
             {d.cancel}
           </Link>
         </div>
