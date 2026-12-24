@@ -6,6 +6,9 @@ import { headers } from "next/headers";
 
 const MAX_FILES_PER_REQUEST = 10;
 
+// Errors a guest can run into carry a `code`, so the upload form can show its
+// own message in the guest's language.
+
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     // ── Rate limiting (active when KV / Upstash env vars are present) ──────
@@ -20,7 +23,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       const { success } = await uploadRatelimit.limit(ip);
       if (!success) {
         return NextResponse.json(
-          { error: "Too many uploads. Please wait a few minutes." },
+          { code: "rateLimited", error: "Too many uploads. Please wait a few minutes." },
           { status: 429 }
         );
       }
@@ -55,11 +58,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     });
 
     if (!event) {
-      return NextResponse.json({ error: "Event not found." }, { status: 404 });
+      return NextResponse.json({ code: "eventMissing", error: "Event not found." }, { status: 404 });
     }
     if (!event.active) {
       return NextResponse.json(
-        { error: "This event is no longer accepting uploads." },
+        { code: "eventClosed", error: "This event is no longer accepting uploads." },
         { status: 403 }
       );
     }
@@ -72,7 +75,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       const maxPhotos = PLAN_LIMITS.free.maxPhotosPerEvent;
       if (event._count.photos >= maxPhotos) {
         return NextResponse.json(
-          { error: `This event has reached its ${maxPhotos}-photo limit. The organizer needs to upgrade to Pro.` },
+          { code: "eventFull", error: `This event has reached its ${maxPhotos}-photo limit. The organizer needs to upgrade to Pro.` },
           { status: 403 }
         );
       }
@@ -83,7 +86,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       });
       if (totalPhotos >= event.owner.photoLimit) {
         return NextResponse.json(
-          { error: `This account has reached its ${event.owner.photoLimit}-photo storage limit.` },
+          { code: "accountFull", error: `This account has reached its ${event.owner.photoLimit}-photo storage limit.` },
           { status: 403 }
         );
       }

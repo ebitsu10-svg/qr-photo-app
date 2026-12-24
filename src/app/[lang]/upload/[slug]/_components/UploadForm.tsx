@@ -10,6 +10,9 @@ export type UploadFormT = {
   fileTooLarge: string;
   photoFailed: string;
   unsupportedType: string;
+  serverError: string;
+  /** Messages for errors that reject a whole request, by the API's `code`. */
+  rejected: Record<string, string>;
   upload: string;
   photo: string;
   photos: string;
@@ -26,7 +29,7 @@ type Prepared = { item: Selected; blob: Blob; name: string };
 type UploadResponse = {
   results?: { index: number; filename: string; url: string }[];
   errors?: { index: number; filename: string; code: "unsupported" | "failed" }[];
-  error?: string;
+  code?: string;
 };
 
 const MAX_DIMENSION = 2048;
@@ -174,7 +177,9 @@ export function UploadForm({
         const data: UploadResponse | null = await res.json().catch(() => null);
 
         if (!res.ok || !data) {
-          const error = data?.error ?? `${t.networkError} (${res.status})`;
+          const error = data
+            ? (t.rejected[data.code ?? ""] ?? t.serverError)
+            : `${t.networkError} (${res.status})`;
           for (const { item } of batch) fail(item, error);
           if (STOP_STATUSES.includes(res.status)) stopError = error;
         } else {

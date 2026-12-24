@@ -176,6 +176,14 @@
     "fileTooLarge": "This photo is too large to upload. Try a smaller version.",
     "photoFailed": "This photo couldn't be uploaded. Please try again.",
     "unsupportedType": "This file type isn't supported. Please choose a JPEG, PNG, WebP or HEIC photo.",
+    "serverError": "Something went wrong. Please try again.",
+    "rejected": {
+      "rateLimited": "Too many uploads. Please wait a few minutes.",
+      "eventMissing": "This event wasn't found.",
+      "eventClosed": "This event is no longer accepting uploads.",
+      "eventFull": "This event has reached its photo limit. The organizer needs to upgrade to Pro.",
+      "accountFull": "The organizer's account has reached its photo limit."
+    },
     "photo": "photo",
     "photos": "photos",
     "upload": "Upload",

@@ -109,8 +109,31 @@ describe("guest upload form", () => {
     expect(container.textContent).not.toContain("ECONNRESET");
   });
 
+  it.each([
+    ["English", en.upload, /^Upload/],
+    ["Spanish", es.upload, /^Subir/],
+  ])("explains a rejected upload in %s", async (_name, t, button) => {
+    const cases = [
+      ["rateLimited", 429, t.rejected.rateLimited],
+      ["eventMissing", 404, t.rejected.eventMissing],
+      ["eventClosed", 403, t.rejected.eventClosed],
+      ["eventFull", 403, t.rejected.eventFull],
+      ["accountFull", 403, t.rejected.accountFull],
+      [undefined, 500, t.serverError],
+    ] as const;
+    for (const [code, status, message] of cases) {
+      cleanup();
+      const { container } = render(<UploadForm slug="party" eventName="Party" t={t} />);
+      respond = () => json({ code, error: "server text" }, status);
+      fireEvent.change(container.querySelector("input")!, { target: { files: photos(1, 1000) } });
+      fireEvent.click(screen.getByRole("button", { name: button }));
+      await waitFor(() => expect(container.textContent).toContain(message));
+      expect(container.textContent).not.toContain("server text");
+    }
+  });
+
   it("stops when rate limited, keeping the unsent photos", async () => {
-    respond = (files, request) => (request === 1 ? accept(files) : json({ error: "Too many uploads." }, 429));
+    respond = (files, request) => (request === 1 ? accept(files) : json({ code: "rateLimited", error: "x" }, 429));
     pick(photos(9, 1.3 * MB)); // three requests of three
     await send();
     expect(requests).toHaveLength(2);

@@ -22,6 +22,7 @@ vi.mock("@/lib/email", () => ({ sendNewPhotoNotification: m.notify }));
 
 import { NextRequest } from "next/server";
 import { POST } from "@/app/api/upload/route";
+import en from "@/dictionaries/en.json";
 
 const event = (over: object = {}, owner: object = {}) => ({
   id: "e1",
@@ -98,12 +99,16 @@ describe("upload API", () => {
   });
 
   it.each([
-    ["missing event", null, 404],
-    ["closed event", event({ active: false }), 403],
-    ["Free event at 50 photos", event({ _count: { photos: 50 } }), 403],
-  ])("refuses uploads: %s", async (_name, found, status) => {
+    ["missing event", null, 404, "eventMissing"],
+    ["closed event", event({ active: false }), 403, "eventClosed"],
+    ["Free event at 50 photos", event({ _count: { photos: 50 } }), 403, "eventFull"],
+  ])("refuses uploads: %s", async (_name, found, status, code) => {
     m.findEvent.mockResolvedValue(found);
-    expect((await upload(["image/jpeg"])).status).toBe(status);
+    const res = await upload(["image/jpeg"]);
+    expect(res.status).toBe(status);
+    expect(res.body.code).toBe(code);
+    // Every code needs a message in the form.
+    expect(en.upload.rejected).toHaveProperty(code);
     expect(m.uploadToR2).not.toHaveBeenCalled();
   });
 
@@ -113,12 +118,14 @@ describe("upload API", () => {
   });
 
   it.each([
-    [999, 200],
-    [1000, 403],
-  ])("counts Pro's limit across all events: %i photos -> %i", async (total, status) => {
+    [999, 200, undefined],
+    [1000, 403, "accountFull"],
+  ])("counts Pro's limit across all events: %i photos -> %i", async (total, status, code) => {
     m.findEvent.mockResolvedValue(event({ _count: { photos: 200 } }, { plan: "pro", photoLimit: 1000 }));
     m.countPhotos.mockResolvedValue(total);
-    expect((await upload(["image/jpeg"])).status).toBe(status);
+    const res = await upload(["image/jpeg"]);
+    expect(res.status).toBe(status);
+    expect(res.body.code).toBe(code);
     expect(m.countPhotos).toHaveBeenCalledWith({ where: { event: { ownerId: "o1" } } });
   });
 
@@ -131,7 +138,9 @@ describe("upload API", () => {
   it("applies the rate limit per connection", async () => {
     vi.stubEnv("KV_REST_API_URL", "https://redis.invalid");
     m.limit.mockResolvedValue({ success: false });
-    expect((await upload(["image/jpeg"])).status).toBe(429);
+    const res = await upload(["image/jpeg"]);
+    expect(res.status).toBe(429);
+    expect(res.body.code).toBe("rateLimited");
     expect(m.limit).toHaveBeenCalledWith("1.2.3.4");
     vi.unstubAllEnvs();
   });
