@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { uploadToR2 } from "@/lib/r2";
 import { processImage, isAcceptedImageType } from "@/lib/image";
@@ -145,19 +145,26 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       }
     }
 
-    // ── Email notification (fire-and-forget — don't block the response) ──────
+    // ── Email notification ───────────────────────────────────────────────────
+    // after() keeps the function alive until the email is sent, without making
+    // the guest wait. A bare promise can be cut off once the response goes out.
     if (results.length > 0 && event.owner?.email) {
       const newTotal = event._count.photos + results.length;
-      void import("@/lib/email").then(({ sendNewPhotoNotification }) =>
-        sendNewPhotoNotification({
-          to: event.owner.email,
-          locale: event.owner.locale === "es" ? "es" : "en",
-          eventName: event.name,
-          eventSlug: slug,
-          newCount: results.length,
-          totalCount: newTotal,
-        }).catch((err) => console.error("[upload] email notification failed", err))
-      );
+      after(async () => {
+        try {
+          const { sendNewPhotoNotification } = await import("@/lib/email");
+          await sendNewPhotoNotification({
+            to: event.owner.email,
+            locale: event.owner.locale === "es" ? "es" : "en",
+            eventName: event.name,
+            eventSlug: slug,
+            newCount: results.length,
+            totalCount: newTotal,
+          });
+        } catch (err) {
+          console.error("[upload] email notification failed", err);
+        }
+      });
     }
 
     return NextResponse.json({ results, errors }, { status: 200 });

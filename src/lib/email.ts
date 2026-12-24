@@ -235,7 +235,7 @@ export async function sendNewPhotoNotification({
   const plural = newCount !== 1;
   const t = NOTIFICATION_COPY[locale];
 
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: FROM,
     to,
     subject: t.subject(newCount, plural, eventName),
@@ -283,4 +283,7 @@ export async function sendNewPhotoNotification({
 </body>
 </html>`,
   });
+
+  // Resend returns failures instead of throwing them.
+  if (error) throw new Error(`Resend: ${error.name}: ${error.message}`);
 }
