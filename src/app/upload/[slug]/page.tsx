@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { UploadForm } from "./_components/UploadForm";
 import type { Metadata } from "next";
 
@@ -7,7 +8,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const event = await (db as any).event.findUnique({
+  const event = await db.event.findUnique({
     where: { slug },
     select: { name: true },
   });
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function UploadPage({ params }: Props) {
   const { slug } = await params;
 
-  const event = await (db as any).event.findUnique({
+  const event = await db.event.findUnique({
     where: { slug },
     select: { id: true, name: true, active: true },
   });
@@ -27,9 +28,13 @@ export default async function UploadPage({ params }: Props) {
   if (!event) notFound();
 
   // Increment scan count (fire-and-forget, don't block render)
-  void (db as any).event.update({
-    where: { slug },
-    data: { scanCount: { increment: 1 } },
+  // Prisma only runs a query once it is awaited, so `void` alone does nothing.
+  after(async () => {
+    try {
+      await db.event.update({ where: { slug }, data: { scanCount: { increment: 1 } } });
+    } catch (err) {
+      console.error("[upload page] scan count failed", err);
+    }
   });
 
   return (

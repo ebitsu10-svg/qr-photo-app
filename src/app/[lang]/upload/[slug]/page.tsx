@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { getDictionary, isLocale } from "../../dictionaries";
 import { UploadForm } from "./_components/UploadForm";
 import type { Metadata } from "next";
@@ -8,7 +9,7 @@ type Params = Promise<{ lang: string; slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { lang, slug } = await params;
-  const event = await (db as any).event.findUnique({
+  const event = await db.event.findUnique({
     where: { slug },
     select: { name: true },
   });
@@ -22,16 +23,20 @@ export default async function UploadPage({ params }: { params: Params }) {
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
 
-  const event = await (db as any).event.findUnique({
+  const event = await db.event.findUnique({
     where: { slug },
     select: { id: true, name: true, active: true },
   });
 
   if (!event) notFound();
 
-  void (db as any).event.update({
-    where: { slug },
-    data: { scanCount: { increment: 1 } },
+  // Prisma only runs a query once it is awaited, so `void` alone does nothing.
+  after(async () => {
+    try {
+      await db.event.update({ where: { slug }, data: { scanCount: { increment: 1 } } });
+    } catch (err) {
+      console.error("[upload page] scan count failed", err);
+    }
   });
 
   const dict = await getDictionary(lang);
