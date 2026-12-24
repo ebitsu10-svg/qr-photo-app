@@ -1,9 +1,15 @@
-import NextAuth from "next-auth";
+import NextAuth, { AuthError } from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import Resend from "next-auth/providers/resend";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
+
+// Auth.js only passes AuthErrors back to the sign-in page's action; any other
+// error redirects to a generic "Configuration" error page.
+class EmailSigninError extends AuthError {
+  static type = "EmailSignin";
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(db as any),
@@ -41,8 +47,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       async sendVerificationRequest({ identifier: to, url }) {
         const callbackUrl = new URL(url).searchParams.get("callbackUrl") ?? "";
         const locale = callbackUrl.startsWith("/es/") || callbackUrl === "/es" ? "es" : "en";
-        const { sendSignInEmail } = await import("@/lib/email");
-        await sendSignInEmail({ to, url, locale });
+        try {
+          const { sendSignInEmail } = await import("@/lib/email");
+          await sendSignInEmail({ to, url, locale });
+        } catch (err) {
+          console.error("[auth] sign-in email failed", err);
+          throw new EmailSigninError("Could not send the sign-in email");
+        }
       },
     }),
   ],

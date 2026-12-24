@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { sendPasswordResetEmail } from "@/lib/email";
 import crypto from "crypto";
@@ -44,7 +44,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   });
 
   const resetUrl = `${APP_URL}/auth/reset-password?token=${token}`;
-  await sendPasswordResetEmail({ to: user.email, resetUrl, locale: user.locale ?? "en" });
+  // Sent after the response, and failures only logged: an error or a slower
+  // reply here would reveal that the account exists.
+  after(async () => {
+    try {
+      await sendPasswordResetEmail({ to: user.email, resetUrl, locale: user.locale ?? "en" });
+    } catch (err) {
+      console.error("[forgot-password] reset email failed", err);
+    }
+  });
 
   return NextResponse.json({ success: true });
 }

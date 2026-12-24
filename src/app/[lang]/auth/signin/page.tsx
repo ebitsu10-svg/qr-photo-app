@@ -73,7 +73,14 @@ export default async function SignInPage({
                 "use server";
                 const email = formData.get("email") as string;
                 const cb = (formData.get("callbackUrl") as string) || `/${lang}/dashboard`;
-                await signIn("resend", { email, redirectTo: cb });
+                try {
+                  await signIn("resend", { email, redirectTo: cb });
+                } catch (error) {
+                  if (error instanceof AuthError) {
+                    redirect(`/${lang}/auth/signin?mode=magic&error=${error.type}&callbackUrl=${encodeURIComponent(cb)}`);
+                  }
+                  throw error;
+                }
               }}
               className="space-y-4"
             >

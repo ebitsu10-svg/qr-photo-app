@@ -92,7 +92,7 @@
     "errorTitle": "Error de autenticación",
     "tryAgain": "Intentar de nuevo",
     "errorCredentials": "Correo o contraseña incorrectos.",
-    "errorEmail": "No se pudo enviar el correo. Verifica tu RESEND_API_KEY.",
+    "errorEmail": "No pudimos enviar el correo. Intenta de nuevo en unos minutos o inicia sesión con tu contraseña.",
     "errorDefault": "Algo salió mal. Por favor intenta de nuevo.",
     "errorExists": "Ya existe una cuenta con ese correo. Por favor inicia sesión.",
     "errorMismatch": "Las contraseñas no coinciden.",

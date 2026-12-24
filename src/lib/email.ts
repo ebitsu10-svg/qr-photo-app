@@ -11,6 +11,12 @@ const APP_URL = process.env.AUTH_URL ?? "https://www.photosevents.com";
 
 type Locale = "en" | "es";
 
+/** Send an email, throwing if it fails: Resend returns failures instead. */
+async function sendEmail(message: Parameters<typeof resend.emails.send>[0]) {
+  const { error } = await resend.emails.send(message);
+  if (error) throw new Error(`Resend: ${error.name}: ${error.message}`);
+}
+
 const NOTIFICATION_COPY = {
   en: {
     brand: "QR Photo Upload",
@@ -89,7 +95,7 @@ export async function sendSignInEmail({
 }) {
   const t = SIGNIN_COPY[locale];
 
-  await resend.emails.send({
+  await sendEmail({
     from: FROM,
     to,
     subject: t.subject,
@@ -172,7 +178,7 @@ export async function sendPasswordResetEmail({
 }) {
   const t = RESET_COPY[locale];
 
-  await resend.emails.send({
+  await sendEmail({
     from: FROM,
     to,
     subject: t.subject,
@@ -235,7 +241,7 @@ export async function sendNewPhotoNotification({
   const plural = newCount !== 1;
   const t = NOTIFICATION_COPY[locale];
 
-  const { error } = await resend.emails.send({
+  await sendEmail({
     from: FROM,
     to,
     subject: t.subject(newCount, plural, eventName),
@@ -283,7 +289,4 @@ export async function sendNewPhotoNotification({
 </body>
 </html>`,
   });
-
-  // Resend returns failures instead of throwing them.
-  if (error) throw new Error(`Resend: ${error.name}: ${error.message}`);
 }
