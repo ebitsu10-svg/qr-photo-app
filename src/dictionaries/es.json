@@ -173,6 +173,7 @@
     "formatsHint": "JPEG, PNG, HEIC · hasta {max} fotos",
     "uploadMore": "Subir más",
     "networkError": "Error de red. Por favor intenta de nuevo.",
+    "fileTooLarge": "Esta foto es demasiado grande para subirla. Prueba con una versión más pequeña.",
     "photo": "foto",
     "photos": "fotos",
     "upload": "Subir",

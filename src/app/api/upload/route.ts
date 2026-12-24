@@ -103,12 +103,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     // ── Process & upload each file ───────────────────────────────────────────
-    const results: { filename: string; url: string }[] = [];
-    const errors: { filename: string; error: string }[] = [];
+    // `index` is the file's position in this request; phones often send several
+    // photos with the same name, so the name alone can't identify one.
+    const results: { index: number; filename: string; url: string }[] = [];
+    const errors: { index: number; filename: string; error: string }[] = [];
 
-    for (const file of files) {
+    for (const [index, file] of files.entries()) {
       if (!isAcceptedImageType(file.type)) {
         errors.push({
+          index,
           filename: file.name,
           error: "Unsupported file type. Please upload JPEG, PNG, WebP, or HEIC.",
         });
@@ -135,10 +138,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
           },
         });
 
-        results.push({ filename: file.name, url: publicUrl });
+        results.push({ index, filename: file.name, url: publicUrl });
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Upload failed.";
-        errors.push({ filename: file.name, error: msg });
+        errors.push({ index, filename: file.name, error: msg });
       }
     }
 

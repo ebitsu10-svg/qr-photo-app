@@ -42,6 +42,7 @@ export default async function UploadPage({ params }: { params: Params }) {
     formatsHint: u.formatsHint.replace("{max}", String(MAX_FILES)),
     uploadMore: u.uploadMore,
     networkError: u.networkError,
+    fileTooLarge: u.fileTooLarge,
     upload: u.upload,
     photo: u.photo,
     photos: u.photos,

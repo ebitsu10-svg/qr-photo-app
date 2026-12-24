@@ -7,6 +7,7 @@ export type UploadFormT = {
   formatsHint: string;
   uploadMore: string;
   networkError: string;
+  fileTooLarge: string;
   upload: string;
   photo: string;
   photos: string;
@@ -18,10 +19,38 @@ export type UploadFormT = {
 
 type UploadState = "idle" | "resizing" | "uploading" | "done" | "error";
 type FileResult = { filename: string; ok: boolean; url?: string; error?: string };
+type Selected = { file: File; url: string };
+type Prepared = { item: Selected; blob: Blob; name: string };
+type UploadResponse = {
+  results?: { index: number; filename: string; url: string }[];
+  errors?: { index: number; filename: string; error: string }[];
+  error?: string;
+};
 
 const MAX_DIMENSION = 2048;
 const JPEG_QUALITY = 0.82;
 const MAX_FILES = 10;
+// Vercel rejects request bodies over 4.5 MB, so photos are packed into
+// requests that stay safely under that.
+const MAX_REQUEST_BYTES = 4 * 1024 * 1024;
+// Statuses that would reject every remaining request too (event closed or at
+// its limit, event missing, rate limited).
+const STOP_STATUSES = [403, 404, 429];
+
+/** Group photos, in order, into as few requests as fit the size limit. */
+function packBatches(photos: Prepared[]): Prepared[][] {
+  const batches: Prepared[][] = [];
+  let size = 0;
+  for (const photo of photos) {
+    if (batches.length === 0 || size + photo.blob.size > MAX_REQUEST_BYTES) {
+      batches.push([]);
+      size = 0;
+    }
+    batches[batches.length - 1].push(photo);
+    size += photo.blob.size;
+  }
+  return batches;
+}
 
 async function resizeToJpeg(file: File): Promise<{ blob: Blob; name: string }> {
   return new Promise((resolve, reject) => {
@@ -67,17 +96,19 @@ export function UploadForm({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<UploadState>("idle");
-  const [previews, setPreviews] = useState<{ name: string; url: string }[]>([]);
+  const [selected, setSelected] = useState<Selected[]>([]);
   const [results, setResults] = useState<FileResult[]>([]);
   const [dragOver, setDragOver] = useState(false);
   const [progress, setProgress] = useState("");
 
   const nWord = (count: number) => (count === 1 ? t.photo : t.photos);
 
+  const isWorking = state === "resizing" || state === "uploading";
+
   const handleFiles = useCallback((files: FileList | null) => {
     if (!files || files.length === 0) return;
     const items = Array.from(files).slice(0, MAX_FILES);
-    setPreviews(items.map((f) => ({ name: f.name, url: URL.createObjectURL(f) })));
+    setSelected(items.map((file) => ({ file, url: URL.createObjectURL(file) })));
     setState("idle");
     setResults([]);
   }, []);
@@ -86,82 +117,83 @@ export function UploadForm({
     (e: React.DragEvent) => {
       e.preventDefault();
       setDragOver(false);
-      handleFiles(e.dataTransfer.files);
+      if (!isWorking) handleFiles(e.dataTransfer.files);
     },
-    [handleFiles]
+    [handleFiles, isWorking]
   );
 
   const handleUpload = async () => {
-    const files = inputRef.current?.files;
-    if (!files || files.length === 0) return;
+    if (selected.length === 0) return;
 
-    const fileList = Array.from(files).slice(0, MAX_FILES);
     setState("resizing");
     setResults([]);
-    setProgress(`${t.preparing} ${fileList.length} ${nWord(fileList.length)}…`);
 
-    const resized: { blob: Blob; name: string; original: string }[] = [];
-    for (let i = 0; i < fileList.length; i++) {
-      setProgress(`${t.preparing} ${i + 1} / ${fileList.length}…`);
+    const outcomes: FileResult[] = [];
+    // Photos that didn't make it stay selected, so a retry sends only those.
+    const failed: Selected[] = [];
+    const fail = (item: Selected, error: string) => {
+      outcomes.push({ filename: item.file.name, ok: false, error });
+      failed.push(item);
+    };
+
+    const prepared: Prepared[] = [];
+    for (let i = 0; i < selected.length; i++) {
+      setProgress(`${t.preparing} ${i + 1} / ${selected.length}…`);
+      const item = selected[i];
+      let photo: Prepared;
       try {
-        const { blob, name } = await resizeToJpeg(fileList[i]);
-        resized.push({ blob, name, original: fileList[i].name });
+        photo = { item, ...(await resizeToJpeg(item.file)) };
       } catch {
-        resized.push({ blob: fileList[i], name: fileList[i].name, original: fileList[i].name });
+        // The browser can't decode it (e.g. HEIC on desktop); send the original.
+        photo = { item, blob: item.file, name: item.file.name };
       }
+      if (photo.blob.size > MAX_REQUEST_BYTES) fail(item, t.fileTooLarge);
+      else prepared.push(photo);
     }
 
     setState("uploading");
-    setProgress(`${t.uploading} ${resized.length} ${nWord(resized.length)}…`);
+    let sent = 0;
+    let stopError: string | null = null;
 
-    const formData = new FormData();
-    formData.append("slug", slug);
-    resized.forEach(({ blob, name }) => formData.append("files", blob, name));
+    for (const batch of packBatches(prepared)) {
+      if (stopError !== null) {
+        for (const { item } of batch) fail(item, stopError);
+        continue;
+      }
 
-    try {
-      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      setProgress(`${t.uploading} ${sent + batch.length} / ${prepared.length}…`);
+      const formData = new FormData();
+      formData.append("slug", slug);
+      batch.forEach(({ blob, name }) => formData.append("files", blob, name));
 
-      let data: {
-        results?: { filename: string; url: string }[];
-        errors?: { filename: string; error: string }[];
-        error?: string;
-      };
       try {
-        data = await res.json();
+        const res = await fetch("/api/upload", { method: "POST", body: formData });
+        // Platform-level errors (413, 504) aren't JSON.
+        const data: UploadResponse | null = await res.json().catch(() => null);
+
+        if (!res.ok || !data) {
+          const error = data?.error ?? `${t.networkError} (${res.status})`;
+          for (const { item } of batch) fail(item, error);
+          if (STOP_STATUSES.includes(res.status)) stopError = error;
+        } else {
+          for (const r of data.results ?? []) {
+            outcomes.push({ filename: r.filename, ok: true, url: r.url });
+          }
+          for (const e of data.errors ?? []) fail(batch[e.index].item, e.error);
+        }
       } catch {
-        const text = await res.text().catch(() => "");
-        setState("error");
-        setResults([{
-          filename: "Upload",
-          ok: false,
-          error: `Server error (${res.status})${text ? ": " + text.slice(0, 120) : ""}`,
-        }]);
-        return;
+        for (const { item } of batch) fail(item, t.networkError);
+        stopError = t.networkError;
       }
-
-      if (!res.ok) {
-        setState("error");
-        setResults([{ filename: "Upload", ok: false, error: data.error ?? t.networkError }]);
-        return;
-      }
-
-      const combined: FileResult[] = [
-        ...(data.results ?? []).map((r) => ({ filename: r.filename, ok: true, url: r.url })),
-        ...(data.errors ?? []).map((e) => ({ filename: e.filename, ok: false, error: e.error })),
-      ];
-      setResults(combined);
-      setState(combined.some((r) => !r.ok) ? "error" : "done");
-      if (inputRef.current) inputRef.current.value = "";
-      setPreviews([]);
-      setProgress("");
-    } catch (err) {
-      setState("error");
-      setResults([{ filename: "Upload", ok: false, error: err instanceof Error ? err.message : t.networkError }]);
-      setProgress("");
+      sent += batch.length;
     }
+
+    setResults(outcomes);
+    setSelected(failed);
+    setProgress("");
+    setState(failed.length > 0 ? "error" : "done");
   };
 
-  const isWorking = state === "resizing" || state === "uploading";
   const okCount = results.filter((r) => r.ok).length;
 
   return (
@@ -188,24 +220,28 @@ export function UploadForm({
           accept="image/*"
           multiple
           className="hidden"
-          onChange={(e) => handleFiles(e.target.files)}
+          onChange={(e) => {
+            handleFiles(e.target.files);
+            // Let the same photo be picked again later.
+            e.target.value = "";
+          }}
         />
       </div>
 
       {/* Previews */}
-      {previews.length > 0 && (
+      {selected.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {previews.map((p) => (
+          {selected.map((p) => (
             <div key={p.url} className="relative aspect-square overflow-hidden rounded-lg bg-zinc-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.url} alt={p.name} className="h-full w-full object-cover" />
+              <img src={p.url} alt={p.file.name} className="h-full w-full object-cover" />
             </div>
           ))}
         </div>
       )}
 
       {/* Upload button */}
-      {previews.length > 0 && state !== "done" && (
+      {selected.length > 0 && state !== "done" && (
         <button
           onClick={handleUpload}
           disabled={isWorking}
@@ -213,24 +249,26 @@ export function UploadForm({
         >
           {isWorking
             ? progress
-            : `${t.upload} ${previews.length} ${nWord(previews.length)}`}
+            : `${t.upload} ${selected.length} ${nWord(selected.length)}`}
         </button>
       )}
 
       {/* Results */}
       {results.length > 0 && (
         <div className="space-y-2">
-          {state === "done" && (
+          {okCount > 0 && (
             <div className="rounded-xl bg-green-50 px-4 py-3 text-center dark:bg-green-950">
               <p className="text-sm font-semibold text-green-700 dark:text-green-400">
                 ✅ {okCount} {okCount === 1 ? t.successSingular : t.successPlural} {eventName}!
               </p>
-              <button
-                onClick={() => { setState("idle"); setResults([]); }}
-                className="mt-2 text-xs text-green-600 underline underline-offset-2 dark:text-green-500"
-              >
-                {t.uploadMore}
-              </button>
+              {state === "done" && (
+                <button
+                  onClick={() => { setState("idle"); setResults([]); }}
+                  className="mt-2 text-xs text-green-600 underline underline-offset-2 dark:text-green-500"
+                >
+                  {t.uploadMore}
+                </button>
+              )}
             </div>
           )}
           {results.filter((r) => !r.ok).map((r, i) => (
