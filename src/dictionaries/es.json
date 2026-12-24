@@ -65,11 +65,11 @@
     "footerContact": "support@photosevents.com"
   },
   "nav": {
-    "brand": "QR Subida de Fotos",
+    "brand": "PhotosEvents",
     "signOut": "Cerrar sesión"
   },
   "auth": {
-    "signInTitle": "Inicia sesión en QR Subida de Fotos",
+    "signInTitle": "Inicia sesión en PhotosEvents",
     "emailLabel": "Correo electrónico",
     "emailPlaceholder": "tú@ejemplo.com",
     "passwordLabel": "Contraseña",
@@ -168,7 +168,7 @@
     "uploadDesc": "Sube tus fotos del evento — no necesitas cuenta.",
     "closedDesc": "Este evento ya no acepta subidas.",
     "closedOrganizer": "El organizador ha cerrado este evento.",
-    "poweredBy": "Desarrollado por QR Subida de Fotos",
+    "poweredBy": "Desarrollado por PhotosEvents",
     "tapToChoose": "Toca para elegir fotos",
     "formatsHint": "JPEG, PNG, HEIC · hasta {max} fotos",
     "uploadMore": "Subir más",

@@ -1,4 +1,4 @@
-// QR Photo Upload Platform — Prisma Schema
+// PhotosEvents — Prisma Schema
 // https://pris.ly/d/prisma-schema
 
 generator client {

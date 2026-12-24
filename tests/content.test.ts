@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import en from "@/dictionaries/en.json";
@@ -13,6 +15,14 @@ function keys(value: unknown, path = ""): string[] {
 
 it("English and Spanish have the same text keys", () => {
   expect(keys(es).sort()).toEqual(keys(en).sort());
+});
+
+it("the product is called PhotosEvents everywhere", () => {
+  const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter(
+    (f) => /\.(tsx?|json)$/.test(f) && !f.startsWith("generated")
+  );
+  const oldName = /QR Photo Upload|QR Subida de Fotos|Subida de Fotos QR/;
+  expect(files.filter((f) => oldName.test(readFileSync(join("src", f), "utf8")))).toEqual([]);
 });
 
 it("event links end in a long random code", () => {

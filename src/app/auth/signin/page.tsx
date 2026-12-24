@@ -40,7 +40,7 @@ export default async function SignInPage({
         <div className="text-center space-y-2">
           <span className="text-4xl">📸</span>
           <h1 className="text-2xl font-bold tracking-tight text-black dark:text-white">
-            Sign in to QR Photo Upload
+            Sign in to PhotosEvents
           </h1>
         </div>
 

@@ -69,7 +69,7 @@ export default async function UploadPage({ params }: Props) {
         )}
 
         <p className="text-center text-xs text-zinc-400">
-          Powered by QR Photo Upload
+          Powered by PhotosEvents
         </p>
       </div>
     </main>

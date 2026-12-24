@@ -19,7 +19,7 @@ async function sendEmail(message: Parameters<typeof resend.emails.send>[0]) {
 
 const NOTIFICATION_COPY = {
   en: {
-    brand: "QR Photo Upload",
+    brand: "PhotosEvents",
     subject: (newCount: number, plural: boolean, eventName: string) =>
       `📸 ${newCount} new photo${plural ? "s" : ""} uploaded to "${eventName}"`,
     heading: (newCount: number, plural: boolean) =>
@@ -31,7 +31,7 @@ const NOTIFICATION_COPY = {
       `You're receiving this because you created the event "${eventName}" on`,
   },
   es: {
-    brand: "Subida de Fotos QR",
+    brand: "PhotosEvents",
     subject: (newCount: number, plural: boolean, eventName: string) =>
       `📸 ${newCount} foto${plural ? "s" : ""} nueva${plural ? "s" : ""} en "${eventName}"`,
     heading: (newCount: number, plural: boolean) =>
@@ -61,8 +61,8 @@ const SIGNIN_COPY: Record<Locale, {
   ignore: string;
 }> = {
   en: {
-    brand: "QR Photo Upload",
-    subject: "Sign in to QR Photo Upload",
+    brand: "PhotosEvents",
+    subject: "Sign in to PhotosEvents",
     heading: "Sign in",
     body: "Click the button below to sign in. This link will expire in 24 hours.",
     cta: "Sign in →",
@@ -70,8 +70,8 @@ const SIGNIN_COPY: Record<Locale, {
     ignore: "If you didn't request this email, you can safely ignore it.",
   },
   es: {
-    brand: "Subida de Fotos QR",
-    subject: "Inicia sesión en Subida de Fotos QR",
+    brand: "PhotosEvents",
+    subject: "Inicia sesión en PhotosEvents",
     heading: "Iniciar sesión",
     body: "Haz clic en el botón para iniciar sesión. Este enlace vencerá en 24 horas.",
     cta: "Iniciar sesión →",
@@ -148,7 +148,7 @@ const RESET_COPY: Record<Locale, {
   ignore: string;
 }> = {
   en: {
-    brand: "QR Photo Upload",
+    brand: "PhotosEvents",
     subject: "Reset your password",
     heading: "Reset your password",
     body: "Click the button below to set a new password. This link expires in 1 hour.",
@@ -157,7 +157,7 @@ const RESET_COPY: Record<Locale, {
     ignore: "If you didn't request a password reset, you can safely ignore this email.",
   },
   es: {
-    brand: "Subida de Fotos QR",
+    brand: "PhotosEvents",
     subject: "Restablece tu contraseña",
     heading: "Restablecer contraseña",
     body: "Haz clic en el botón para establecer una nueva contraseña. Este enlace vence en 1 hora.",

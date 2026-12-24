@@ -23,7 +23,7 @@ export default async function DashboardLayout({
             className="flex items-center gap-2 font-semibold text-black dark:text-white"
           >
             <span className="text-xl">📸</span>
-            <span>QR Photo Upload</span>
+            <span>PhotosEvents</span>
           </Link>
           <div className="flex items-center gap-4">
             <span className="hidden text-sm text-zinc-500 sm:block">

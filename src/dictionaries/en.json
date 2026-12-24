@@ -65,11 +65,11 @@
     "footerContact": "support@photosevents.com"
   },
   "nav": {
-    "brand": "QR Photo Upload",
+    "brand": "PhotosEvents",
     "signOut": "Sign out"
   },
   "auth": {
-    "signInTitle": "Sign in to QR Photo Upload",
+    "signInTitle": "Sign in to PhotosEvents",
     "emailLabel": "Email address",
     "emailPlaceholder": "you@example.com",
     "passwordLabel": "Password",
@@ -168,7 +168,7 @@
     "uploadDesc": "Upload your photos from the event — no account needed.",
     "closedDesc": "This event is no longer accepting uploads.",
     "closedOrganizer": "The organizer has closed this event.",
-    "poweredBy": "Powered by QR Photo Upload",
+    "poweredBy": "Powered by PhotosEvents",
     "tapToChoose": "Tap to choose photos",
     "formatsHint": "JPEG, PNG, HEIC · up to {max} photos",
     "uploadMore": "Upload more",
