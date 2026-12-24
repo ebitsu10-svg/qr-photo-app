@@ -109,7 +109,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const errors: { index: number; filename: string; error: string }[] = [];
 
     for (const [index, file] of files.entries()) {
+      // For the logs. Leaves out the filename, which can hold personal details.
+      const details = { eventId: event.id, type: file.type, bytes: file.size };
+
       if (!isAcceptedImageType(file.type)) {
+        console.warn("[upload] photo rejected: unsupported type", details);
         errors.push({
           index,
           filename: file.name,
@@ -118,6 +122,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         continue;
       }
 
+      let step = "processing";
       try {
         const raw = Buffer.from(await file.arrayBuffer());
         const { buffer, contentType, sizeBytes } = await processImage(raw);
@@ -126,8 +131,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         const safeName = file.name.replace(/[^a-z0-9._-]/gi, "_");
         const r2Key = `events/${event.id}/${timestamp}-${safeName.replace(/\.[^.]+$/, "")}.jpg`;
 
+        step = "storage";
         const publicUrl = await uploadToR2({ key: r2Key, body: buffer, contentType });
 
+        step = "database";
         await db.photo.create({
           data: {
             eventId: event.id,
@@ -140,6 +147,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
         results.push({ index, filename: file.name, url: publicUrl });
       } catch (err) {
+        console.error(`[upload] photo failed at ${step}`, details, err);
         const msg = err instanceof Error ? err.message : "Upload failed.";
         errors.push({ index, filename: file.name, error: msg });
       }

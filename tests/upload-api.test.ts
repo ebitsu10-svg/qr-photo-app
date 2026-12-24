@@ -58,11 +58,41 @@ describe("upload API", () => {
   });
 
   it("says which photo failed, by position, and keeps the rest", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     m.uploadToR2.mockResolvedValueOnce("ok").mockRejectedValueOnce(new Error("storage down"));
     const { body } = await upload(["image/jpeg", "image/jpeg", "text/plain", "image/png"]);
     expect(body.results.map((r: { index: number }) => r.index)).toEqual([0, 3]);
     expect(body.errors.map((e: { index: number }) => e.index)).toEqual([1, 2]);
     expect(m.createPhoto).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["processing", m.processImage],
+    ["storage", m.uploadToR2],
+    ["database", m.createPhoto],
+  ])("logs a photo that fails at %s, without its filename", async (step, fails) => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const reason = new Error("broken");
+    fails.mockRejectedValueOnce(reason);
+    const { status, body } = await upload(["image/jpeg", "image/jpeg"]);
+    expect(status).toBe(200);
+    expect(body.results).toHaveLength(1);
+    expect(log).toHaveBeenCalledExactlyOnceWith(
+      `[upload] photo failed at ${step}`,
+      { eventId: "e1", type: "image/jpeg", bytes: 1 },
+      reason
+    );
+  });
+
+  it("logs an unsupported file as a warning, and nothing when all goes well", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await upload(["image/jpeg"]);
+    expect(warn).not.toHaveBeenCalled();
+    await upload(["text/plain"]);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(error).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -117,6 +147,7 @@ describe("upload API", () => {
 
   it("logs a failed email, and sends none when nothing was stored", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     m.notify.mockRejectedValue(new Error("rejected"));
     await upload(["image/jpeg"]);
     await m.after.mock.calls[0][0]();
